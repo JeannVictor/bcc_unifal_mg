@@ -1,0 +1,321 @@
+/* App shell: book-cloth spine on wide screens, bottom bar on narrow ones */
+
+.app {
+  min-height: 100vh;
+}
+
+/* ---------- spine (side navigation) ---------- */
+
+.spine {
+  display: none;
+}
+
+.spine__brand {
+  display: flex;
+  align-items: center;
+  gap: var(--s-3);
+  padding: var(--s-5) var(--s-5) var(--s-6);
+  color: var(--c-cloth-ink);
+  font-family: var(--font-display);
+  font-size: var(--fs-lg);
+  font-weight: var(--fw-medium);
+}
+
+.spine__brand svg {
+  width: 1.75rem;
+  height: 1.75rem;
+  color: var(--c-brass-fill);
+}
+
+.spine__list,
+.bottom-bar__list,
+.more-sheet__list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.spine__link {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: var(--s-3);
+  min-height: var(--touch);
+  padding: 0 var(--s-5);
+  color: var(--c-cloth-ink-soft);
+  text-decoration: none;
+  transition: color var(--d-fast) var(--ease-out), background-color var(--d-fast) var(--ease-out);
+}
+
+.spine__link svg {
+  width: 1.25rem;
+  height: 1.25rem;
+  flex: none;
+}
+
+.spine__link:hover {
+  color: var(--c-cloth-ink);
+  background: var(--c-cloth-hi);
+}
+
+/* the active section is marked like a ribbon tucked into the spine */
+.spine__link[aria-current="page"] {
+  color: var(--c-cloth-ink);
+  background: var(--c-cloth-hi);
+}
+
+.spine__link[aria-current="page"]::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: var(--s-2);
+  bottom: var(--s-2);
+  width: 4px;
+  border-radius: 0 var(--r-xs) var(--r-xs) 0;
+  background: var(--c-brass-fill);
+}
+
+.spine__link:focus-visible {
+  outline-offset: -3px;
+}
+
+.spine__group {
+  margin-top: var(--s-5);
+  padding-top: var(--s-4);
+  border-top: 1px solid var(--c-cloth-hi);
+}
+
+.spine__footer {
+  margin-top: auto;
+  padding: var(--s-4) var(--s-5) var(--s-5);
+  color: var(--c-cloth-ink-soft);
+  font-size: var(--fs-sm);
+}
+
+.spine__user {
+  display: block;
+  margin-bottom: var(--s-2);
+  overflow-wrap: anywhere;
+}
+
+.spine__footer .btn {
+  color: var(--c-cloth-ink);
+  border-color: var(--c-cloth-ink-soft);
+}
+
+.spine__footer .btn:hover {
+  background: var(--c-cloth-hi);
+}
+
+/* ---------- main column ---------- */
+
+.main {
+  padding: var(--s-5) var(--s-4) calc(var(--bottom-bar-height) + var(--s-8));
+  outline: none;
+}
+
+.main__inner {
+  max-width: var(--content-max);
+}
+
+.page-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: var(--s-3) var(--s-4);
+  margin-bottom: var(--s-5);
+}
+
+.page-head__text {
+  display: grid;
+  gap: var(--s-1);
+}
+
+.page-head__meta {
+  color: var(--c-ink-soft);
+  font-size: var(--fs-sm);
+}
+
+.page-head__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s-2);
+}
+
+/* "Add book" in the header is replaced by the floating button on narrow screens
+   (selectors carry an extra class so they win over .btn, which is defined later) */
+.page-head .page-head__add {
+  display: none;
+}
+
+/* ---------- bottom bar (narrow screens) ---------- */
+
+.bottom-bar {
+  position: fixed;
+  inset: auto 0 0;
+  z-index: 20;
+  height: calc(var(--bottom-bar-height) + env(safe-area-inset-bottom));
+  padding-bottom: env(safe-area-inset-bottom);
+  background: var(--c-cloth);
+  box-shadow: var(--shadow-2);
+}
+
+.bottom-bar__list {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  height: 100%;
+}
+
+.bottom-bar__link {
+  display: grid;
+  place-items: center;
+  align-content: center;
+  gap: 2px;
+  width: 100%;
+  height: 100%;
+  min-height: var(--touch);
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--c-cloth-ink-soft);
+  font-size: var(--fs-xs);
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.bottom-bar__link svg {
+  width: 1.35rem;
+  height: 1.35rem;
+}
+
+.bottom-bar__link[aria-current="page"],
+.bottom-bar__link[aria-expanded="true"] {
+  color: var(--c-brass-fill);
+}
+
+.bottom-bar__link:focus-visible {
+  outline-offset: -4px;
+}
+
+.app .fab {
+  position: fixed;
+  right: var(--s-4);
+  bottom: calc(var(--bottom-bar-height) + env(safe-area-inset-bottom) + var(--s-4));
+  z-index: 21;
+  box-shadow: var(--shadow-2);
+}
+
+/* sheet with the sections that do not fit in the bottom bar */
+.more-sheet {
+  position: fixed;
+  inset: auto 0 calc(var(--bottom-bar-height) + env(safe-area-inset-bottom));
+  z-index: 19;
+  padding: var(--s-2) 0;
+  background: var(--c-cloth);
+  border-radius: var(--r-lg) var(--r-lg) 0 0;
+  box-shadow: var(--shadow-3);
+  animation: sheet-up var(--d-base) var(--ease-out);
+}
+
+.more-sheet .spine__link {
+  padding: 0 var(--s-5);
+}
+
+@keyframes sheet-up {
+  from {
+    opacity: 0;
+    transform: translateY(16px);
+  }
+}
+
+/* ---------- wide screens: spine visible ---------- */
+
+@media (min-width: 1024px) {
+  .app {
+    display: grid;
+    grid-template-columns: var(--spine-width) minmax(0, 1fr);
+  }
+
+  .spine {
+    position: sticky;
+    top: 0;
+    display: flex;
+    flex-direction: column;
+    height: 100vh;
+    overflow-y: auto;
+    background: var(--c-cloth);
+  }
+
+  .main {
+    padding: var(--s-6) var(--s-7) var(--s-8);
+  }
+
+  .bottom-bar,
+  .app .fab,
+  .more-sheet {
+    display: none;
+  }
+
+  .page-head .page-head__add {
+    display: inline-flex;
+  }
+}
+
+@media (min-width: 1440px) {
+  .main {
+    padding-left: var(--s-8);
+  }
+}
+
+/* ---------- sign-in screen ---------- */
+
+.auth {
+  display: grid;
+  place-items: center;
+  min-height: 100vh;
+  padding: var(--s-5) var(--s-4);
+  background: var(--c-cloth);
+}
+
+.auth__card {
+  width: min(100%, 26rem);
+  padding: var(--s-6) var(--s-5);
+  background: var(--c-page);
+  border-radius: var(--r-lg);
+  box-shadow: var(--shadow-3);
+  animation: rise var(--d-slow) var(--ease-out);
+}
+
+.auth__brand {
+  display: flex;
+  align-items: center;
+  gap: var(--s-3);
+  margin-bottom: var(--s-5);
+}
+
+.auth__brand svg {
+  width: 2rem;
+  height: 2rem;
+  color: var(--c-brass);
+}
+
+.auth__lede {
+  margin-bottom: var(--s-5);
+  color: var(--c-ink-soft);
+}
+
+.auth__switch {
+  margin-top: var(--s-4);
+  font-size: var(--fs-sm);
+  color: var(--c-ink-soft);
+}
+
+.auth__hint {
+  margin-top: var(--s-4);
+  padding: var(--s-3);
+  border-radius: var(--r-sm);
+  background: var(--c-page-sunk);
+  font-size: var(--fs-sm);
+  color: var(--c-ink-soft);
+}
