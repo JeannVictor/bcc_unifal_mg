@@ -11,8 +11,8 @@ Semester assignment for **Web Programming** (Programação Web), Bachelor's in C
 | Jeann Victor Batista | 2024.1.08.014 |
 | Nicolas Rodrigues Teixeira de Oliveira | 2023.1.08.047 |
 | Thallysson Luis Teixeira de Carvalho | _to fill in_ |
-| Thiago Martins da Silva | _to fill in_ |
-| Pedro Augusto de Souza Finochio | _to fill in_ |
+| Thiago Martins da Silva | 2024.1.08.023 |
+| Pedro Augusto de Souza Finochio | 2024.1.08.020 |
 
 **Video:** _link to be added_
 
@@ -30,17 +30,6 @@ A reader keeps the books they have read, and the books they want to read, in a W
 - **Missing data.** Many entries lack a grade, a year or a classification, and nothing shows which ones still need attention.
 
 The application replaces the document with structured data, validated input and views computed automatically. The interface and its controlled values are in US English; book titles and author names stay as recorded, in their original language. Interface text is kept in one place so it could be translated later.
-
-### Deliveries
-
-| Delivery | Due (Brasília time) | Scope | Points |
-|---|---|---|---|
-| 1 – Frontend | Nov 20, 2026, 23:59 | Complete interface in vanilla HTML, CSS and JavaScript, data stored in the browser (`localStorage`) | 5.0 |
-| 2 – Full stack | Dec 11, 2026, 23:59 | Spring Boot REST API, persistence, and the Delivery 1 frontend switched to the API | 5.0 |
-
-The assignment is worth 10 points (weight 0.3 in the course grade). Teams have up to 5 students. The work is submitted by email with the link to a public GitHub repository, a self-assessment (0.0–5.0) and a video of up to 15 minutes: first a demo of every requirement (including data surviving a restart), then a walkthrough of controllers, services, repositories, persistence configuration and the frontend API calls.
-
-**This team delivers both parts together, in a single submission:** this repository contains the full-stack application (Delivery 2), whose frontend covers everything asked in Delivery 1.
 
 ### Technical constraints
 
