@@ -10,7 +10,7 @@ Semester assignment for **Web Programming** (Programação Web), Bachelor's in C
 |---|---|
 | Jeann Victor Batista | 2024.1.08.014 |
 | Nicolas Rodrigues Teixeira de Oliveira | 2023.1.08.047 |
-| Thallysson Luis Teixeira de Carvalho | _to fill in_ |
+| Thallysson Luis Teixeira de Carvalho | 2024.1.08.022 |
 | Thiago Martins da Silva | 2024.1.08.023 |
 | Pedro Augusto de Souza Finochio | 2024.1.08.020 |
 
