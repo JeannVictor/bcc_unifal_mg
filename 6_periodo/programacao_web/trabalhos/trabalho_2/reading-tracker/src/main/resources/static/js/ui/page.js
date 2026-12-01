@@ -5,18 +5,27 @@ import { t } from "../strings.js";
 
 let addBookHandler = () => {};
 
-/** main.js registers what the "Add book" button does (it lives in every page header on wide screens). */
+/** main.js registers what "Add book" does; the button sits in the page header on wide screens. */
 export function setAddBookHandler(handler) {
   addBookHandler = handler;
 }
 
-export function pageHead({ title, meta, actions = [] }) {
+/**
+ * @param eyebrow small label above the title
+ * @param addBook show the "Add book" button (wide screens; narrow screens use the floating button)
+ */
+export function pageHead({ title, meta, eyebrow, actions = [], addBook = false }) {
   const metaEl = h("p", { class: "page-head__meta", text: meta ?? "" });
-  const addBook = h("button", { class: "btn btn--primary page-head__add", type: "button", on: { click: () => addBookHandler() } },
-    icon("plus"), t.nav.addBook);
+  const add = addBook
+    ? h("button", { class: "btn btn--primary page-head__add", type: "button", on: { click: () => addBookHandler() } }, icon("plus"), t.nav.addBook)
+    : null;
+  const allActions = [...actions, add].filter(Boolean);
   const head = h("header", { class: "page-head" },
-    h("div", { class: "page-head__text" }, h("h1", { id: "page-title", tabindex: "-1", text: title }), metaEl),
-    h("div", { class: "page-head__actions" }, actions, addBook),
+    h("div", { class: "page-head__text" },
+      eyebrow ? h("p", { class: "eyebrow", text: eyebrow }) : null,
+      h("h1", { id: "page-title", tabindex: "-1", text: title }),
+      metaEl),
+    allActions.length ? h("div", { class: "page-head__actions" }, allActions) : null,
   );
   head.setMeta = (text) => { metaEl.textContent = text; };
   return head;

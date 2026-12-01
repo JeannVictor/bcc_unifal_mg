@@ -1,67 +1,91 @@
 /*
- * Design tokens: the only file allowed to contain raw color values.
- * Direction: a clothbound reading journal. Deep green book cloth for the spine (navigation),
- * pale linen pages for content, brass foil for accents, and ribbon bookmarks for reading status.
+ * Design tokens: the only CSS file allowed to contain raw color values.
+ * Direction: a home bookshelf at dusk. A navy bar with pill navigation, a soft blue gradient behind
+ * white rounded cards, high-contrast serif (DM Serif Display) for titles and numbers, a geometric sans
+ * (Plus Jakarta Sans) for everything else, real book covers, and one amber accent for labels and priority.
  */
 
 :root {
   color-scheme: light dark;
 
   /* ---------- color: light (default) ---------- */
-  --c-paper: #EDEFE9;          /* app background, linen */
-  --c-page: #FAFBF7;           /* surfaces: tables, cards, dialogs */
-  --c-page-sunk: #F2F4EF;      /* table header, quiet areas */
+  --c-paper: #E6ECF6;          /* app background (gradient start) */
+  --c-paper-2: #DCE6F4;        /* app background (gradient end) */
+  --c-page: #F7F9FD;           /* surfaces: tables, cards, dialogs */
+  --c-page-sunk: #EEF2F8;      /* table header, quiet areas */
   --c-page-raised: #FFFFFF;    /* inputs */
-  --c-ink: #1B2420;
-  --c-ink-soft: #4A5650;
-  --c-ink-faint: #5F6A64;
-  --c-rule: #D6DBD3;           /* decorative dividers */
-  --c-rule-strong: #7E8881;    /* field borders (3:1 against page) */
+  --c-ink: #0F1B2D;
+  --c-ink-soft: #3F4F66;
+  --c-ink-faint: #56657C;
+  --c-rule: #D3DCE8;           /* decorative dividers */
+  --c-rule-strong: #7A879B;    /* field borders (3:1 against page) */
 
-  --c-cloth: #1E3F35;          /* book cloth: spine and primary actions */
-  --c-cloth-hi: #2B5547;
-  --c-cloth-ink: #E9EEE6;
-  --c-cloth-ink-soft: #B9C9BF;
+  --c-cloth: #1C2D4F;          /* navigation bar */
+  --c-cloth-hi: #2C4270;       /* active / hovered pill */
+  --c-cloth-line: rgb(255 255 255 / 0.16);
+  --c-cloth-ink: #E8EEF8;
+  --c-cloth-ink-soft: #B5C4DD;
 
-  --c-primary: #1E3F35;
-  --c-primary-hover: #2B5547;
-  --c-on-primary: #F5F7F2;
+  --c-primary: #1F4FB0;        /* cobalt */
+  --c-primary-hover: #183F8F;
+  --c-on-primary: #FFFFFF;
+  --c-primary-glow: rgb(31 79 176 / 0.28);
 
-  --c-brass: #85570F;          /* foil accent used as text/lines */
-  --c-brass-fill: #E8C26A;
-  --c-on-brass: #3A2A06;
+  --c-brass: #8A5A0A;          /* amber accent, as text/lines */
+  --c-brass-fill: #F1C46B;
+  --c-on-brass: #33240A;
 
-  --c-danger: #8E2A30;
-  --c-danger-hover: #A23238;
-  --c-on-danger: #FBEFEF;
-  --c-danger-soft: #F6E3E2;
-  --c-success: #2D6A4F;
-  --c-success-soft: #E1EFE7;
-  --c-attention-soft: #F7EBCD;
+  --c-danger: #A1283A;
+  --c-danger-hover: #87202F;
+  --c-on-danger: #FFF1F2;
+  --c-danger-soft: #FBE4E7;
+  --c-success: #1F6A5A;
+  --c-success-soft: #DDF0EA;
+  --c-attention-soft: #FBEFD2;
 
-  --c-focus: #85570F;
-  --c-backdrop: rgb(16 24 21 / 0.48);
-  --c-shadow: rgb(20 38 31 / 0.14);
-  --c-skeleton: #E2E6DF;
-  --c-skeleton-shine: #F1F3EE;
+  --c-focus: #8A5A0A;
+  --c-backdrop: rgb(8 16 32 / 0.5);
+  --c-shadow: rgb(28 45 79 / 0.10);
+  --c-skeleton: #DCE3EE;
+  --c-skeleton-shine: #EEF2F8;
 
   /* status ribbons */
-  --c-st-want-bg: #E8C26A;      --c-st-want-ink: #3A2A06;
-  --c-st-reading-bg: #2E6B57;   --c-st-reading-ink: #F2F7F3;
-  --c-st-paused-bg: #56677A;    --c-st-paused-ink: #F3F5F7;
-  --c-st-read-bg: #1E3F35;      --c-st-read-ink: #EEF3EC;
-  --c-st-abandoned-bg: #8E2A30; --c-st-abandoned-ink: #FBEFEF;
+  --c-st-want-bg: #F1C46B;      --c-st-want-ink: #33240A;
+  --c-st-reading-bg: #2563C9;   --c-st-reading-ink: #FFFFFF;
+  --c-st-paused-bg: #5A6B85;    --c-st-paused-ink: #FFFFFF;
+  --c-st-read-bg: #0E2240;      --c-st-read-ink: #E8EEF8;
+  --c-st-abandoned-bg: #A1283A; --c-st-abandoned-ink: #FFF1F2;
+
+  /* generated covers (books without an image): six blues, picked from the title */
+  --c-cover-ink: #F1F5FB;
+  --c-cover-ink-soft: #C9D6EC;
+  --c-cover-shade: rgb(4 10 24 / 0.45);
+  --c-cover-1: #0E2240;
+  --c-cover-2: #1D4E9E;
+  --c-cover-3: #24547A;
+  --c-cover-4: #34477E;
+  --c-cover-5: #16566B;
+  --c-cover-6: #4A5D85;
+  --c-cover-rule: rgb(241 245 251 / 0.35);
+
+  /* logo mark (stacked books with a ribbon) */
+  --c-logo-bg: #0E2240;
+  --c-logo-book-1: #6FA0EE;
+  --c-logo-book-2: #B9CCEA;
+  --c-logo-book-3: #2563C9;
+  --c-logo-ribbon: #F1C46B;
+  --c-logo-shelf: #AFC0DA;
 
   /* charts (read by js/charts.js) */
-  --chart-1: #1E3F35;
-  --chart-2: #B07A1E;
-  --chart-3: #56677A;
-  --chart-grid: #D6DBD3;
-  --chart-text: #4A5650;
+  --chart-1: #1D4E9E;
+  --chart-2: #C08A1E;
+  --chart-3: #6E89B5;
+  --chart-grid: #D3DCE8;
+  --chart-text: #3F4F66;
 
   /* ---------- typography ---------- */
-  --font-display: "Literata", "Iowan Old Style", Georgia, serif;
-  --font-ui: "Atkinson Hyperlegible", "Segoe UI", system-ui, sans-serif;
+  --font-display: "DM Serif Display", "Iowan Old Style", Georgia, serif;
+  --font-ui: "Plus Jakarta Sans", "Segoe UI", system-ui, sans-serif;
 
   /* modular scale 1.25 */
   --fs-xs: 0.8rem;
@@ -71,6 +95,7 @@
   --fs-xl: 1.5625rem;
   --fs-2xl: 1.953rem;
   --fs-3xl: 2.441rem;
+  --fs-4xl: 3.052rem;
 
   --lh-tight: 1.15;
   --lh-ui: 1.45;
@@ -78,6 +103,7 @@
 
   --fw-regular: 400;
   --fw-medium: 500;
+  --fw-semibold: 600;
   --fw-bold: 700;
 
   /* ---------- space ---------- */
@@ -91,20 +117,22 @@
   --s-8: 4rem;
 
   --touch: 44px;
-  --spine-width: 15.5rem;
+  --topbar-height: 4rem;
   --content-max: 72rem;
   --bottom-bar-height: 4rem;
+  --cover-ratio: 2 / 3;
 
   /* ---------- shape ---------- */
   --r-xs: 3px;    /* chips, ribbons */
-  --r-sm: 6px;    /* fields, buttons */
-  --r-md: 10px;   /* cards, tables */
-  --r-lg: 16px;   /* dialogs, sheets */
+  --r-sm: 6px;    /* fields, buttons, covers */
+  --r-md: 12px;   /* small cards */
+  --r-lg: 18px;   /* cards, tables, dialogs */
   --r-pill: 999px;
 
-  --shadow-1: 0 1px 2px var(--c-shadow);
-  --shadow-2: 0 6px 18px var(--c-shadow);
-  --shadow-3: 0 18px 48px var(--c-shadow);
+  --shadow-1: 0 1px 2px var(--c-shadow), 0 4px 14px var(--c-shadow);
+  --shadow-2: 0 6px 18px var(--c-shadow), 0 2px 4px var(--c-shadow);
+  --shadow-3: 0 18px 48px var(--c-shadow), 0 4px 10px var(--c-shadow);
+  --shadow-cover: 0 2px 6px var(--c-shadow), 0 10px 24px var(--c-shadow);
 
   /* ---------- motion ---------- */
   --d-fast: 150ms;
@@ -117,54 +145,65 @@
 
 @media (prefers-color-scheme: dark) {
   :root {
-    --c-paper: #0F1714;
-    --c-page: #172420;
-    --c-page-sunk: #1C2B26;
-    --c-page-raised: #1F302A;
-    --c-ink: #E6E9E2;
-    --c-ink-soft: #AEB8B1;
-    --c-ink-faint: #8E9993;
-    --c-rule: #2C3B35;
-    --c-rule-strong: #64736B;
+    --c-paper: #0A1220;
+    --c-paper-2: #0E1830;
+    --c-page: #111C2E;
+    --c-page-sunk: #16233A;
+    --c-page-raised: #1A2942;
+    --c-ink: #E6ECF5;
+    --c-ink-soft: #A9B7CC;
+    --c-ink-faint: #8796AD;
+    --c-rule: #24344F;
+    --c-rule-strong: #5D6E8A;
 
-    --c-cloth: #0B120F;
-    --c-cloth-hi: #1C3129;
-    --c-cloth-ink: #DDE5DE;
-    --c-cloth-ink-soft: #9FB0A6;
+    --c-cloth: #0B1528;
+    --c-cloth-hi: #1A2C4E;
+    --c-cloth-ink: #DCE5F2;
+    --c-cloth-ink-soft: #9DB0CC;
 
-    --c-primary: #9CCBB4;
-    --c-primary-hover: #B4D9C6;
-    --c-on-primary: #0F1C17;
+    --c-primary: #8AB4F8;
+    --c-primary-hover: #A8C7FA;
+    --c-on-primary: #0A1730;
+    --c-primary-glow: rgb(138 180 248 / 0.18);
 
-    --c-brass: #E3B45C;
-    --c-brass-fill: #E3B45C;
-    --c-on-brass: #2A1D05;
+    --c-brass: #F0C36A;
+    --c-brass-fill: #F0C36A;
+    --c-on-brass: #2B1E05;
 
-    --c-danger: #F0938F;
-    --c-danger-hover: #F5ADA9;
-    --c-on-danger: #2A0E0F;
-    --c-danger-soft: #3A1B1C;
-    --c-success: #8CCFAE;
-    --c-success-soft: #18342A;
-    --c-attention-soft: #3A2F16;
+    --c-danger: #F4A0AA;
+    --c-danger-hover: #F7B8BF;
+    --c-on-danger: #2A0B10;
+    --c-danger-soft: #3A1820;
+    --c-success: #7FD1B9;
+    --c-success-soft: #12332B;
+    --c-attention-soft: #3A2F14;
 
-    --c-focus: #E3B45C;
-    --c-backdrop: rgb(4 8 6 / 0.66);
-    --c-shadow: rgb(0 0 0 / 0.4);
-    --c-skeleton: #22322C;
-    --c-skeleton-shine: #2A3C35;
+    --c-focus: #F0C36A;
+    --c-backdrop: rgb(2 6 14 / 0.7);
+    --c-shadow: rgb(0 0 0 / 0.45);
+    --c-skeleton: #1C2B44;
+    --c-skeleton-shine: #24375A;
 
-    --c-st-want-bg: #E3B45C;      --c-st-want-ink: #2A1D05;
-    --c-st-reading-bg: #6FB59A;   --c-st-reading-ink: #0F1714;
-    --c-st-paused-bg: #8FA0B1;    --c-st-paused-ink: #0F1714;
-    --c-st-read-bg: #9CCBB4;      --c-st-read-ink: #0F1C17;
-    --c-st-abandoned-bg: #E58A86; --c-st-abandoned-ink: #2A0E0F;
+    --c-st-want-bg: #F0C36A;      --c-st-want-ink: #2B1E05;
+    --c-st-reading-bg: #6FA0EE;   --c-st-reading-ink: #0A1220;
+    --c-st-paused-bg: #A3B3CA;    --c-st-paused-ink: #0A1220;
+    --c-st-read-bg: #B9CCEA;      --c-st-read-ink: #0A1730;
+    --c-st-abandoned-bg: #F4A0AA; --c-st-abandoned-ink: #2A0B10;
 
-    --chart-1: #9CCBB4;
-    --chart-2: #E3B45C;
-    --chart-3: #8FA0B1;
-    --chart-grid: #2C3B35;
-    --chart-text: #AEB8B1;
+    --c-cover-1: #13294D;
+    --c-cover-2: #1D4E9E;
+    --c-cover-3: #24547A;
+    --c-cover-4: #34477E;
+    --c-cover-5: #16566B;
+    --c-cover-6: #4A5D85;
+
+    --c-logo-bg: #13294D;
+
+    --chart-1: #8AB4F8;
+    --chart-2: #F0C36A;
+    --chart-3: #8FA6CC;
+    --chart-grid: #24344F;
+    --chart-text: #A9B7CC;
   }
 }
 

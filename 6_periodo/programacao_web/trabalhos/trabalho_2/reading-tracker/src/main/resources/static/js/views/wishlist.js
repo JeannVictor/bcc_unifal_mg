@@ -6,12 +6,13 @@ import { STATUS } from "../domain.js";
 import { getWishlist, saveReading } from "../store.js";
 import { dash, joinNames } from "../utils.js";
 import { emptyState, errorState, pageHead, skeleton } from "../ui/page.js";
+import { cover } from "../ui/cover.js";
 import { toast, toastError } from "../ui/toast.js";
 import { openReadingForm } from "../forms/reading-form.js";
 import { openBookDetails } from "../forms/book-details.js";
 
 export async function renderWishlist(container, { refresh }) {
-  const head = pageHead({ title: t.wishlist.title });
+  const head = pageHead({ eyebrow: t.wishlist.eyebrow, title: t.wishlist.title, addBook: true });
   const body = h("div", {}, skeleton(5));
   clear(container).append(head, body);
 
@@ -56,6 +57,7 @@ function wishItem(reading, refresh) {
   }
 
   return h("li", { class: "wish-card", dataset: { priority: reading.priority ?? "none" } },
+    cover({ title: reading.bookTitle, authors: reading.authorNames, coverUrl: reading.coverUrl, size: "sm" }),
     h("div", { class: "wish-card__priority" },
       h("span", { class: "wish-card__priority-label", text: t.wishlist.priority }),
       h("strong", { text: reading.priority ? t.priority[reading.priority] : t.wishlist.noPriority })),

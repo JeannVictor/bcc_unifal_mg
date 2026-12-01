@@ -14,7 +14,7 @@ html {
 body {
   margin: 0;
   min-height: 100vh;
-  background: var(--c-paper);
+  background: linear-gradient(160deg, var(--c-paper), var(--c-paper-2)) fixed;
   color: var(--c-ink);
   font-family: var(--font-ui);
   font-size: var(--fs-md);
@@ -28,15 +28,30 @@ h3,
 h4 {
   margin: 0;
   font-family: var(--font-display);
-  font-weight: var(--fw-medium);
+  font-weight: var(--fw-regular);   /* DM Serif Display has a single weight */
   line-height: var(--lh-tight);
-  letter-spacing: -0.01em;
+  letter-spacing: -0.015em;
   color: var(--c-ink);
 }
 
-h1 { font-size: var(--fs-2xl); }
+h1 { font-size: var(--fs-3xl); letter-spacing: -0.025em; }
 h2 { font-size: var(--fs-xl); }
 h3 { font-size: var(--fs-lg); }
+
+@media (min-width: 768px) {
+  h1 { font-size: var(--fs-4xl); }
+}
+
+/* small amber label above a title (e.g. "Your shelf") */
+.eyebrow {
+  margin: 0 0 var(--s-2);
+  color: var(--c-brass);
+  font-family: var(--font-ui);
+  font-size: var(--fs-xs);
+  font-weight: var(--fw-bold);
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
 
 p {
   margin: 0;

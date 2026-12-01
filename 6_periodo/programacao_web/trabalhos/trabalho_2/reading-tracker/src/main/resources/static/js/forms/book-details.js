@@ -7,6 +7,7 @@ import { deleteBook, deleteReading, getAuthors, getBook, getBookReadings, getThe
 import { dash, formatGrade, formatYear, joinNames } from "../utils.js";
 import { confirmDialog, openDialog } from "../ui/dialog.js";
 import { attentionMarks, ribbon } from "../ui/page.js";
+import { cover } from "../ui/cover.js";
 import { toast, toastError } from "../ui/toast.js";
 import { bookAttentionFlags } from "../domain.js";
 import { openBookForm } from "./book-form.js";
@@ -95,6 +96,9 @@ export async function openBookDetails({ bookId, onChanged = () => {} }) {
     } }, icon("trash"), t.app.delete);
 
     content.replaceChildren(
+      h("div", { class: "book-details__top" },
+      cover({ title: book.title, authors: authorNames, coverUrl: book.coverUrl, size: "lg", alt: t.books.coverOf(book.title) }),
+      h("div", { class: "book-details__info" },
       h("header", { class: "book-details__head" },
         h("h3", { class: "book-details__title", text: book.title }),
         h("p", { class: "muted", text: joinNames(authorNames) }),
@@ -103,7 +107,7 @@ export async function openBookDetails({ bookId, onChanged = () => {} }) {
         h("dt", { text: t.books.published }), h("dd", { class: "num", text: formatYear(book.publicationYear) }),
         h("dt", { text: t.books.classification }), h("dd", { text: dash(classification) }),
         h("dt", { text: t.books.fieldThemes }), h("dd", { text: joinNames(themeNames) })),
-      h("div", { class: "btn-row" }, edit, remove),
+      h("div", { class: "btn-row" }, edit, remove))),
       h("section", { class: "book-details__readings", "aria-labelledby": "book-readings-title" },
         h("div", { class: "card__head" }, h("h3", { id: "book-readings-title", text: t.books.readings }), addReading),
         readings.length

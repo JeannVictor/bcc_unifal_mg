@@ -5,12 +5,13 @@ import { t } from "../strings.js";
 import { getAuthorsByNationality, getBooksByCentury } from "../store.js";
 import { formatDate, formatYear, joinNames, isMissing } from "../utils.js";
 import { emptyState, errorState, pageHead, skeleton } from "../ui/page.js";
+import { cover } from "../ui/cover.js";
 import { openBookDetails } from "../forms/book-details.js";
 
 let activeTab = "century";
 
 export async function renderViews(container, { refresh }) {
-  const head = pageHead({ title: t.views.title, meta: t.views.meta });
+  const head = pageHead({ eyebrow: t.views.eyebrow, title: t.views.title, meta: t.views.meta });
   const panel = h("div", { role: "tabpanel", tabindex: "0" });
   const tabs = [
     { id: "century", label: t.views.centuryTab, render: renderCenturies },
@@ -69,6 +70,7 @@ async function renderCenturies(panel, refresh) {
       h("p", { class: "muted", text: t.views.booksCount(group.books.length) })),
     h("ul", { class: "timeline__books list-plain" }, group.books.map((book) => h("li", { class: "timeline__book" },
       h("span", { class: "timeline__year num", text: formatYear(book.publicationYear) }),
+      cover({ title: book.title, coverUrl: book.coverUrl, size: "xs" }),
       h("span", {},
         h("button", { class: "link-button cell-title", type: "button", text: book.title, on: { click: () => openBookDetails({ bookId: book.id, onChanged: refresh }) } }),
         h("span", { class: "cell-sub", text: joinNames(book.authorNames) }))))),

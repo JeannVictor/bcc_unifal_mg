@@ -9,6 +9,7 @@ import br.edu.unifal.reading_tracker.entity.Theme;
 import br.edu.unifal.reading_tracker.exception.NotFoundException;
 import br.edu.unifal.reading_tracker.exception.ValidationException;
 import br.edu.unifal.reading_tracker.repository.AuthorRepository;
+import br.edu.unifal.reading_tracker.repository.BookCoverRepository;
 import br.edu.unifal.reading_tracker.repository.BookRepository;
 import br.edu.unifal.reading_tracker.repository.ReadingRepository;
 import br.edu.unifal.reading_tracker.repository.ThemeRepository;
@@ -40,6 +41,7 @@ public class BookService {
     private final AuthorRepository authorRepository;
     private final ThemeRepository themeRepository;
     private final ReadingRepository readingRepository;
+    private final BookCoverRepository bookCoverRepository;
     private final CurrentUserService currentUser;
 
     // ---------- read ----------
@@ -66,6 +68,7 @@ public class BookService {
 
         validateYear(request, errors);
         validateEnums(request, errors);
+        validateCoverUrl(request, errors);
         List<Author> authors = loadAuthors(request.authorIds(), errors);
         List<Theme> themes  = loadThemes(request.themeIds(), errors);
 
@@ -87,6 +90,7 @@ public class BookService {
 
         validateYear(request, errors);
         validateEnums(request, errors);
+        validateCoverUrl(request, errors);
         List<Author> authors = loadAuthors(request.authorIds(), errors);
         List<Theme> themes  = loadThemes(request.themeIds(), errors);
 
@@ -102,6 +106,7 @@ public class BookService {
         Book book = bookRepository.findByIdAndOwnerId(id, currentUser.id())
                 .orElseThrow(() -> new NotFoundException("Book not found with id: " + id));
         readingRepository.deleteByBookId(id);
+        bookCoverRepository.findById(id).ifPresent(bookCoverRepository::delete);
         bookRepository.delete(book);
     }
 
@@ -119,6 +124,14 @@ public class BookService {
         if (year > Year.now().getValue()) {
             errors.add(new ErrorResponse.FieldErrorResponse(
                     "publicationYear", "Publication year cannot be in the future"));
+        }
+    }
+
+    private void validateCoverUrl(BookRequest request, List<ErrorResponse.FieldErrorResponse> errors) {
+        String url = request.coverUrl();
+        if (url != null && !url.isBlank() && !url.trim().matches("(?i)^https?://\\S+$")) {
+            errors.add(new ErrorResponse.FieldErrorResponse(
+                    "coverUrl", "Cover URL must start with http:// or https://"));
         }
     }
 
@@ -184,5 +197,13 @@ public class BookService {
         book.setContent(request.content());
         book.setAuthors(new ArrayList<>(authors));
         book.setThemes(new ArrayList<>(themes));
+
+        // a new external URL replaces an uploaded cover; an empty one keeps the uploaded image
+        String url = request.coverUrl() == null || request.coverUrl().isBlank() ? null : request.coverUrl().trim();
+        if (url != null && book.getCoverVersion() != null) {
+            bookCoverRepository.findById(book.getId()).ifPresent(bookCoverRepository::delete);
+            book.setCoverVersion(null);
+        }
+        book.setCoverUrl(url);
     }
 }

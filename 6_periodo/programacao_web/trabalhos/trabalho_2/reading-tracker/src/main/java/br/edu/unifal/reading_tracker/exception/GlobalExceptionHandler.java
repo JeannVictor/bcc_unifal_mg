@@ -42,6 +42,15 @@ public class GlobalExceptionHandler {
                 .body(ErrorResponse.of(400, "Malformed JSON request"));
     }
 
+    // an upload bigger than spring.servlet.multipart.max-file-size never reaches the service
+    @ExceptionHandler(org.springframework.web.multipart.MaxUploadSizeExceededException.class)
+    public ResponseEntity<ErrorResponse> handleUploadTooBig(org.springframework.web.multipart.MaxUploadSizeExceededException ex) {
+        return ResponseEntity
+                .status(HttpStatus.BAD_REQUEST)
+                .body(ErrorResponse.of(400, "Validation failed",
+                        List.of(new ErrorResponse.FieldErrorResponse("cover", "Image must be at most 2 MB"))));
+    }
+
     // Error 401
     @ExceptionHandler(UnauthorizedException.class)
     public ResponseEntity<ErrorResponse> handleUnauthorized(UnauthorizedException ex) {

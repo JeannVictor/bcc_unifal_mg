@@ -3,6 +3,7 @@ package br.edu.unifal.reading_tracker.dto.request;
 import io.swagger.v3.oas.annotations.media.ArraySchema;
 import io.swagger.v3.oas.annotations.media.Schema;
 import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.Size;
 
 import java.util.List;
 
@@ -35,5 +36,11 @@ public record BookRequest(
 
         @Schema(description = "Content", example = "Fiction", nullable = true,
                 allowableValues = {"Fiction", "Non-fiction"})
-        String content
+        String content,
+
+        @Schema(description = "External cover image (http or https). Leave empty to keep an uploaded cover; "
+                + "a new URL replaces an uploaded cover.",
+                example = "https://covers.openlibrary.org/b/id/8231856-M.jpg", nullable = true)
+        @Size(max = 2048, message = "Cover URL must have at most 2048 characters")
+        String coverUrl
 ) {}

@@ -1,0 +1,534 @@
+{
+  "1": {
+    "title": "Dom Quixote (adaptação)",
+    "coverUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/08/Miguel_de_Cervantes_%281605%29_El_ingenioso_hidalgo_Don_Quixote_de_la_Mancha.png/500px-Miguel_de_Cervantes_%281605%29_El_ingenioso_hidalgo_Don_Quixote_de_la_Mancha.png?utm_source=pt.wikipedia.org&utm_campaign=api&utm_content=thumbnail"
+  },
+  "2": {
+    "title": "Sapiens",
+    "coverUrl": "https://covers.openlibrary.org/b/id/8634250-M.jpg?default=false"
+  },
+  "3": {
+    "title": "Germinal",
+    "coverUrl": "https://covers.openlibrary.org/b/id/8236935-M.jpg?default=false"
+  },
+  "4": {
+    "title": "A Insustentável Leveza do Ser",
+    "coverUrl": "https://covers.openlibrary.org/b/id/12369915-M.jpg?default=false"
+  },
+  "5": {
+    "title": "Édipo Rei",
+    "coverUrl": "https://covers.openlibrary.org/b/id/12370154-M.jpg?default=false"
+  },
+  "6": {
+    "title": "O Som e a Fúria",
+    "coverUrl": "https://covers.openlibrary.org/b/id/12369928-M.jpg?default=false"
+  },
+  "7": {
+    "title": "O Grande Gatsby",
+    "coverUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/7a/The_Great_Gatsby_Cover_1925_Retouched.jpg/500px-The_Great_Gatsby_Cover_1925_Retouched.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail"
+  },
+  "8": {
+    "title": "As Intermitências da Morte",
+    "coverUrl": "https://covers.openlibrary.org/b/id/12370432-M.jpg?default=false"
+  },
+  "9": {
+    "title": "Schopenhauer em 90 Minutos",
+    "coverUrl": "https://covers.openlibrary.org/b/id/807591-M.jpg?default=false"
+  },
+  "11": {
+    "title": "Coração das Trevas",
+    "coverUrl": "https://covers.openlibrary.org/b/id/12369589-M.jpg?default=false"
+  },
+  "12": {
+    "title": "A Volta ao Mundo em 80 Dias",
+    "coverUrl": "https://covers.openlibrary.org/b/id/13689116-M.jpg?default=false"
+  },
+  "13": {
+    "title": "Utopia",
+    "coverUrl": "https://covers.openlibrary.org/b/id/7222976-M.jpg?default=false"
+  },
+  "14": {
+    "title": "Admirável Mundo Novo",
+    "coverUrl": "https://covers.openlibrary.org/b/id/13623695-M.jpg?default=false"
+  },
+  "15": {
+    "title": "Laranja Mecânica",
+    "coverUrl": "https://covers.openlibrary.org/b/id/14430663-M.jpg?default=false"
+  },
+  "16": {
+    "title": "Fahrenheit 451",
+    "coverUrl": "https://covers.openlibrary.org/b/id/12993656-M.jpg?default=false"
+  },
+  "17": {
+    "title": "Eu, Robô",
+    "coverUrl": "https://covers.openlibrary.org/b/id/5278331-M.jpg?default=false"
+  },
+  "18": {
+    "title": "O Quinze",
+    "coverUrl": "https://covers.openlibrary.org/b/id/7901541-M.jpg?default=false"
+  },
+  "19": {
+    "title": "Noites Brancas",
+    "coverUrl": "https://covers.openlibrary.org/b/id/8221238-M.jpg?default=false"
+  },
+  "20": {
+    "title": "Luz em Agosto",
+    "coverUrl": "https://covers.openlibrary.org/b/id/12369634-M.jpg?default=false"
+  },
+  "21": {
+    "title": "A Pérola",
+    "coverUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/e/e1/The_Pearl_%281947_1st_ed_dust_jacket%29.jpg/500px-The_Pearl_%281947_1st_ed_dust_jacket%29.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail"
+  },
+  "23": {
+    "title": "A Arte da Guerra",
+    "coverUrl": "https://covers.openlibrary.org/b/id/14441542-M.jpg?default=false"
+  },
+  "24": {
+    "title": "Frankenstein, ou o Prometeu Moderno",
+    "coverUrl": "https://covers.openlibrary.org/b/id/15266215-M.jpg?default=false"
+  },
+  "25": {
+    "title": "A Hora da Estrela",
+    "coverUrl": "https://covers.openlibrary.org/b/id/650866-M.jpg?default=false"
+  },
+  "26": {
+    "title": "Água Viva",
+    "coverUrl": "https://covers.openlibrary.org/b/id/7433819-M.jpg?default=false"
+  },
+  "27": {
+    "title": "O Alienista",
+    "coverUrl": "https://covers.openlibrary.org/b/id/647504-M.jpg?default=false"
+  },
+  "28": {
+    "title": "O Capote",
+    "coverUrl": "https://covers.openlibrary.org/b/id/1825511-M.jpg?default=false"
+  },
+  "29": {
+    "title": "Um Conto de Natal",
+    "coverUrl": "https://covers.openlibrary.org/b/id/12875748-M.jpg?default=false"
+  },
+  "30": {
+    "title": "Mrs. Dalloway",
+    "coverUrl": "https://covers.openlibrary.org/b/id/6397580-M.jpg?default=false"
+  },
+  "31": {
+    "title": "Torto Arado",
+    "coverUrl": "https://covers.openlibrary.org/b/id/12369648-M.jpg?default=false"
+  },
+  "32": {
+    "title": "O Sol É Para Todos",
+    "coverUrl": "https://covers.openlibrary.org/b/id/12394034-M.jpg?default=false"
+  },
+  "33": {
+    "title": "The Old Man and the Sea",
+    "coverUrl": "https://covers.openlibrary.org/b/id/463307-M.jpg?default=false"
+  },
+  "34": {
+    "title": "The Stranger",
+    "coverUrl": "https://covers.openlibrary.org/b/id/15070895-M.jpg?default=false"
+  },
+  "35": {
+    "title": "Alice's Adventures in Wonderland",
+    "coverUrl": "https://covers.openlibrary.org/b/id/14572004-M.jpg?default=false"
+  },
+  "36": {
+    "title": "Ratos e Homens",
+    "coverUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/a8/Of_Mice_and_Men_%281937_1st_ed_dust_jacket%29.jpg/500px-Of_Mice_and_Men_%281937_1st_ed_dust_jacket%29.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail"
+  },
+  "37": {
+    "title": "Anna Karenina",
+    "coverUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/c/c7/AnnaKareninaTitle.jpg/500px-AnnaKareninaTitle.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail"
+  },
+  "38": {
+    "title": "The Time Machine",
+    "coverUrl": "https://covers.openlibrary.org/b/id/9009316-M.jpg?default=false"
+  },
+  "39": {
+    "title": "Through the Looking-Glass",
+    "coverUrl": "https://covers.openlibrary.org/b/id/14866287-M.jpg?default=false"
+  },
+  "40": {
+    "title": "The Master and Margarita",
+    "coverUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/e/e6/MasterandMargaritaFirstEdition.jpg/500px-MasterandMargaritaFirstEdition.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail"
+  },
+  "41": {
+    "title": "The Adventures of Tom Sawyer",
+    "coverUrl": "https://covers.openlibrary.org/b/id/12043351-M.jpg?default=false"
+  },
+  "42": {
+    "title": "The Invisible Man",
+    "coverUrl": "https://covers.openlibrary.org/b/id/6419199-M.jpg?default=false"
+  },
+  "43": {
+    "title": "Como as Democracias Morrem",
+    "coverUrl": "https://covers.openlibrary.org/b/id/8311412-M.jpg?default=false"
+  },
+  "44": {
+    "title": "Blood Meridian",
+    "coverUrl": "https://covers.openlibrary.org/b/id/419991-M.jpg?default=false"
+  },
+  "45": {
+    "title": "The Road",
+    "coverUrl": "https://covers.openlibrary.org/b/id/198120-M.jpg?default=false"
+  },
+  "46": {
+    "title": "No Country for Old Men",
+    "coverUrl": "https://covers.openlibrary.org/b/id/9296899-M.jpg?default=false"
+  },
+  "47": {
+    "title": "Pride and Prejudice",
+    "coverUrl": "https://covers.openlibrary.org/b/id/14617366-M.jpg?default=false"
+  },
+  "48": {
+    "title": "Lord of the Flies",
+    "coverUrl": "https://covers.openlibrary.org/b/id/8684447-M.jpg?default=false"
+  },
+  "49": {
+    "title": "O Engenhoso Fidalgo D. Quixote de La Mancha – Livro 1",
+    "coverUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/ba/Title_page_first_edition_Don_Quijote.jpg/500px-Title_page_first_edition_Don_Quijote.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail"
+  },
+  "50": {
+    "title": "O Buraco da Agulha",
+    "coverUrl": "https://covers.openlibrary.org/b/id/12685057-M.jpg?default=false"
+  },
+  "51": {
+    "title": "The Fall of the House of Usher",
+    "coverUrl": "https://covers.openlibrary.org/b/id/11838138-M.jpg?default=false"
+  },
+  "52": {
+    "title": "Siddhartha",
+    "coverUrl": "https://covers.openlibrary.org/b/id/6562535-M.jpg?default=false"
+  },
+  "53": {
+    "title": "The Pit and the Pendulum",
+    "coverUrl": "https://covers.openlibrary.org/b/id/11872237-M.jpg?default=false"
+  },
+  "54": {
+    "title": "A Invenção de Morel",
+    "coverUrl": "https://covers.openlibrary.org/b/id/859087-M.jpg?default=false"
+  },
+  "55": {
+    "title": "The Hound of the Baskervilles",
+    "coverUrl": "https://covers.openlibrary.org/b/id/8063264-M.jpg?default=false"
+  },
+  "56": {
+    "title": "Steppenwolf",
+    "coverUrl": "https://covers.openlibrary.org/b/id/14911616-M.jpg?default=false"
+  },
+  "57": {
+    "title": "O Alquimista",
+    "coverUrl": "https://covers.openlibrary.org/b/id/7414780-M.jpg?default=false"
+  },
+  "58": {
+    "title": "The Brothers Karamazov",
+    "coverUrl": "https://covers.openlibrary.org/b/id/15215022-M.jpg?default=false"
+  },
+  "59": {
+    "title": "Vidas Secas",
+    "coverUrl": "https://covers.openlibrary.org/b/id/14158825-M.jpg?default=false"
+  },
+  "60": {
+    "title": "First Love",
+    "coverUrl": "https://covers.openlibrary.org/b/id/13236887-M.jpg?default=false"
+  },
+  "61": {
+    "title": "David Copperfield",
+    "coverUrl": "https://covers.openlibrary.org/b/id/1048892-M.jpg?default=false"
+  },
+  "62": {
+    "title": "Pedro Páramo",
+    "coverUrl": "https://covers.openlibrary.org/b/id/5419076-M.jpg?default=false"
+  },
+  "63": {
+    "title": "The Turn of the Screw",
+    "coverUrl": "https://covers.openlibrary.org/b/id/181493-M.jpg?default=false"
+  },
+  "64": {
+    "title": "A Paixão Segundo G.H.",
+    "coverUrl": "https://covers.openlibrary.org/b/id/4141933-M.jpg?default=false"
+  },
+  "65": {
+    "title": "Memórias Póstumas de Brás Cubas",
+    "coverUrl": "https://covers.openlibrary.org/b/id/123152-M.jpg?default=false"
+  },
+  "66": {
+    "title": "A Casa dos Espíritos",
+    "coverUrl": "https://covers.openlibrary.org/b/id/3205226-M.jpg?default=false"
+  },
+  "67": {
+    "title": "A Estepe",
+    "coverUrl": "https://covers.openlibrary.org/b/id/6808392-M.jpg?default=false"
+  },
+  "68": {
+    "title": "Caim",
+    "coverUrl": "https://covers.openlibrary.org/b/id/15256213-M.jpg?default=false"
+  },
+  "69": {
+    "title": "The Dream of a Ridiculous Man",
+    "coverUrl": "https://covers.openlibrary.org/b/id/2009273-M.jpg?default=false"
+  },
+  "70": {
+    "title": "The War of the Worlds",
+    "coverUrl": "https://covers.openlibrary.org/b/id/36314-M.jpg?default=false"
+  },
+  "71": {
+    "title": "Dracula",
+    "coverUrl": "https://covers.openlibrary.org/b/id/12216503-M.jpg?default=false"
+  },
+  "72": {
+    "title": "Quarto de Despejo",
+    "coverUrl": "https://covers.openlibrary.org/b/id/295782-M.jpg?default=false"
+  },
+  "73": {
+    "title": "Death in Venice",
+    "coverUrl": "https://covers.openlibrary.org/b/id/14118733-M.jpg?default=false"
+  },
+  "74": {
+    "title": "Lavoura Arcaica",
+    "coverUrl": "https://covers.openlibrary.org/b/id/6820328-M.jpg?default=false"
+  },
+  "75": {
+    "title": "O Cortiço",
+    "coverUrl": "https://covers.openlibrary.org/b/id/10792439-M.jpg?default=false"
+  },
+  "76": {
+    "title": "A Moreninha",
+    "coverUrl": "https://covers.openlibrary.org/b/id/15203760-M.jpg?default=false"
+  },
+  "77": {
+    "title": "We Have Always Lived in the Castle",
+    "coverUrl": "https://covers.openlibrary.org/b/id/11545332-M.jpg?default=false"
+  },
+  "78": {
+    "title": "The Grapes of Wrath",
+    "coverUrl": "https://covers.openlibrary.org/b/id/12715902-M.jpg?default=false"
+  },
+  "79": {
+    "title": "Grande Sertão: Veredas",
+    "coverUrl": "https://covers.openlibrary.org/b/id/13909068-M.jpg?default=false"
+  },
+  "80": {
+    "title": "The Postman Always Rings Twice",
+    "coverUrl": "https://covers.openlibrary.org/b/id/3344546-M.jpg?default=false"
+  },
+  "81": {
+    "title": "Passing",
+    "coverUrl": "https://covers.openlibrary.org/b/id/11145883-M.jpg?default=false"
+  },
+  "82": {
+    "title": "The Vegetarian",
+    "coverUrl": "https://covers.openlibrary.org/b/id/7412625-M.jpg?default=false"
+  },
+  "83": {
+    "title": "The Bell Jar",
+    "coverUrl": "https://covers.openlibrary.org/b/id/8477115-M.jpg?default=false"
+  },
+  "85": {
+    "title": "The Nose",
+    "coverUrl": "https://covers.openlibrary.org/b/id/1826768-M.jpg?default=false"
+  },
+  "86": {
+    "title": "Cem Anos de Solidão",
+    "coverUrl": "https://covers.openlibrary.org/b/id/15272476-M.jpg?default=false"
+  },
+  "87": {
+    "title": "A Casa dos Budas Ditosos",
+    "coverUrl": "https://covers.openlibrary.org/b/id/13131553-M.jpg?default=false"
+  },
+  "88": {
+    "title": "The Handmaid's Tale",
+    "coverUrl": "https://covers.openlibrary.org/b/id/8231851-M.jpg?default=false"
+  },
+  "89": {
+    "title": "A Rose for Emily",
+    "coverUrl": "https://covers.openlibrary.org/b/id/5023335-M.jpg?default=false"
+  },
+  "90": {
+    "title": "The Library of Babel",
+    "coverUrl": "https://covers.openlibrary.org/b/id/3344503-M.jpg?default=false"
+  },
+  "91": {
+    "title": "Winter Dreams",
+    "coverUrl": "https://covers.openlibrary.org/b/id/1804328-M.jpg?default=false"
+  },
+  "92": {
+    "title": "O Homem que Calculava",
+    "coverUrl": "https://covers.openlibrary.org/b/id/6828127-M.jpg?default=false"
+  },
+  "93": {
+    "title": "The House of the Dead",
+    "coverUrl": "https://covers.openlibrary.org/b/id/9415186-M.jpg?default=false"
+  },
+  "94": {
+    "title": "As I Lay Dying",
+    "coverUrl": "https://covers.openlibrary.org/b/id/9327716-M.jpg?default=false"
+  },
+  "95": {
+    "title": "The Buried Giant",
+    "coverUrl": "https://covers.openlibrary.org/b/id/12602978-M.jpg?default=false"
+  },
+  "96": {
+    "title": "The Queen of Spades",
+    "coverUrl": "https://covers.openlibrary.org/b/id/103691-M.jpg?default=false"
+  },
+  "97": {
+    "title": "Journey to the End of the Night",
+    "coverUrl": "https://upload.wikimedia.org/wikipedia/commons/5/59/Journey_to_the_End_of_the_Night_1932.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail_unscaled"
+  },
+  "98": {
+    "title": "O Avesso da Pele",
+    "coverUrl": "https://covers.openlibrary.org/b/id/12769862-M.jpg?default=false"
+  },
+  "99": {
+    "title": "O Homem que Sabia Javanês",
+    "coverUrl": "https://covers.openlibrary.org/b/id/15168640-M.jpg?default=false"
+  },
+  "102": {
+    "title": "Eram os Deuses Astronautas?",
+    "coverUrl": "https://covers.openlibrary.org/b/id/270259-M.jpg?default=false"
+  },
+  "103": {
+    "title": "O Pagador de Promessas",
+    "coverUrl": "https://covers.openlibrary.org/b/id/5404762-M.jpg?default=false"
+  },
+  "104": {
+    "title": "Agosto",
+    "coverUrl": "https://covers.openlibrary.org/b/id/9327852-M.jpg?default=false"
+  },
+  "105": {
+    "title": "Devoradores de Estrelas",
+    "coverUrl": "https://covers.openlibrary.org/b/id/11200092-M.jpg?default=false"
+  },
+  "106": {
+    "title": "Bartleby, o Escrivão",
+    "coverUrl": "https://covers.openlibrary.org/b/id/10521439-M.jpg?default=false"
+  },
+  "109": {
+    "title": "Olhos d'Água",
+    "coverUrl": "https://covers.openlibrary.org/b/id/10833000-M.jpg?default=false"
+  },
+  "110": {
+    "title": "Mitologia Nórdica",
+    "coverUrl": "https://covers.openlibrary.org/b/id/7898682-M.jpg?default=false"
+  },
+  "111": {
+    "title": "The Coral Island",
+    "coverUrl": "https://covers.openlibrary.org/b/id/8242206-M.jpg?default=false"
+  },
+  "112": {
+    "title": "The Idiot",
+    "coverUrl": "https://covers.openlibrary.org/b/id/10249475-M.jpg?default=false"
+  },
+  "113": {
+    "title": "Stoner",
+    "coverUrl": "https://covers.openlibrary.org/b/id/8310729-M.jpg?default=false"
+  },
+  "114": {
+    "title": "The House of the Seven Gables",
+    "coverUrl": "https://covers.openlibrary.org/b/id/14982644-M.jpg?default=false"
+  },
+  "115": {
+    "title": "Sátántangó",
+    "coverUrl": "https://covers.openlibrary.org/b/id/9614210-M.jpg?default=false"
+  },
+  "116": {
+    "title": "To the Lighthouse",
+    "coverUrl": "https://covers.openlibrary.org/b/id/8231846-M.jpg?default=false"
+  },
+  "117": {
+    "title": "Fathers and Sons",
+    "coverUrl": "https://covers.openlibrary.org/b/id/11149397-M.jpg?default=false"
+  },
+  "118": {
+    "title": "Robinson Crusoe",
+    "coverUrl": "https://covers.openlibrary.org/b/id/368541-M.jpg?default=false"
+  },
+  "119": {
+    "title": "De Quanta Terra Precisa um Homem?",
+    "coverUrl": "https://covers.openlibrary.org/b/id/104052-M.jpg?default=false"
+  },
+  "120": {
+    "title": "The Lord of the Rings",
+    "coverUrl": "https://covers.openlibrary.org/b/id/13287138-M.jpg?default=false"
+  },
+  "121": {
+    "title": "O Engenhoso Fidalgo D. Quixote de La Mancha – Livro 2",
+    "coverUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/ba/Title_page_first_edition_Don_Quijote.jpg/500px-Title_page_first_edition_Don_Quijote.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail"
+  },
+  "122": {
+    "title": "A Sportsman's Sketches",
+    "coverUrl": "https://covers.openlibrary.org/b/id/11111395-M.jpg?default=false"
+  },
+  "123": {
+    "title": "Ficções",
+    "coverUrl": "https://covers.openlibrary.org/b/id/10832290-M.jpg?default=false"
+  },
+  "124": {
+    "title": "2001: A Space Odyssey",
+    "coverUrl": "https://covers.openlibrary.org/b/id/11344400-M.jpg?default=false"
+  },
+  "125": {
+    "title": "Island",
+    "coverUrl": "https://covers.openlibrary.org/b/id/6517573-M.jpg?default=false"
+  },
+  "126": {
+    "title": "Laços de Família",
+    "coverUrl": "https://covers.openlibrary.org/b/id/4493253-M.jpg?default=false"
+  },
+  "127": {
+    "title": "All the Pretty Horses",
+    "coverUrl": "https://covers.openlibrary.org/b/id/9296904-M.jpg?default=false"
+  },
+  "128": {
+    "title": "Jubiabá",
+    "coverUrl": "https://covers.openlibrary.org/b/id/4199702-M.jpg?default=false"
+  },
+  "129": {
+    "title": "The Island of the Day Before",
+    "coverUrl": "https://covers.openlibrary.org/b/id/1048732-M.jpg?default=false"
+  },
+  "131": {
+    "title": "The Golden Bough",
+    "coverUrl": "https://covers.openlibrary.org/b/id/8876695-M.jpg?default=false"
+  },
+  "132": {
+    "title": "The Sandman",
+    "coverUrl": "https://covers.openlibrary.org/b/id/237354-M.jpg?default=false"
+  },
+  "133": {
+    "title": "Darkness at Noon",
+    "coverUrl": "https://covers.openlibrary.org/b/id/14896145-M.jpg?default=false"
+  },
+  "134": {
+    "title": "Knulp",
+    "coverUrl": "https://covers.openlibrary.org/b/id/977925-M.jpg?default=false"
+  },
+  "135": {
+    "title": "Madame Bovary",
+    "coverUrl": "https://covers.openlibrary.org/b/id/12993424-M.jpg?default=false"
+  },
+  "136": {
+    "title": "Rites of Passage",
+    "coverUrl": "https://covers.openlibrary.org/b/id/377323-M.jpg?default=false"
+  },
+  "137": {
+    "title": "A Cabeça da Hidra",
+    "coverUrl": "https://covers.openlibrary.org/b/id/6702973-M.jpg?default=false"
+  },
+  "139": {
+    "title": "Nostalgia",
+    "coverUrl": "https://covers.openlibrary.org/b/id/7069641-M.jpg?default=false"
+  },
+  "141": {
+    "title": "Os Nove Bilhões de Nomes de Deus",
+    "coverUrl": "https://covers.openlibrary.org/b/id/6647943-M.jpg?default=false"
+  },
+  "142": {
+    "title": "Teoria Geral do Esquecimento",
+    "coverUrl": "https://covers.openlibrary.org/b/id/13481653-M.jpg?default=false"
+  },
+  "143": {
+    "title": "O Homem sem Qualidades",
+    "coverUrl": "https://upload.wikimedia.org/wikipedia/pt/0/0a/OHomemsemQualidades2.jpg?utm_source=pt.wikipedia.org&utm_campaign=api&utm_content=thumbnail_unscaled"
+  }
+}

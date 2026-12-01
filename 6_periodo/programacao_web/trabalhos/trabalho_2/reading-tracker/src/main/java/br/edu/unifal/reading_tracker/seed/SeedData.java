@@ -22,7 +22,8 @@ public record SeedData(
     public record BookSeed(
             Long id, String title, List<Long> authorIds,
             Integer publicationYear, String form, String mode,
-            String content, List<Long> themeIds
+            String content, List<Long> themeIds,
+            String coverUrl            // optional: not in the instructor's seed.json, kept by export/import
     ) {}
 
     public record ReadingSeed(

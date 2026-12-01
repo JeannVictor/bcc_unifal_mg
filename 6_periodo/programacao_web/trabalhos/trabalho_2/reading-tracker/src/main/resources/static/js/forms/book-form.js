@@ -11,6 +11,8 @@ import { openDialog } from "../ui/dialog.js";
 import { apiErrorsToFields, clearErrors, field, input, select, showErrors, withBusy } from "../ui/form.js";
 import { toast, toastError } from "../ui/toast.js";
 import { createReadingFields } from "./reading-fields.js";
+import { createCoverPicker } from "./cover-picker.js";
+import { autoCover } from "../covers.js";
 
 // a second click while the form is loading or open must not open another one
 let isOpen = false;
@@ -53,7 +55,14 @@ async function showBookForm({ book = null, onSaved = () => {} }) {
       h("div", { class: "subsection__body" }, h("p", { class: "field__hint", text: t.books.firstReadingHint }), reading.element))
     : null;
 
-  const openLibrary = isNew ? createOpenLibrarySearch({ title, year, picker }) : null;
+  const coverPicker = createCoverPicker({
+    book,
+    getTitle: () => title.value,
+    getAuthorNames: () => picker.selectedIds().map((id) => authors.find((a) => a.id === id)?.name).filter(Boolean),
+  });
+  title.addEventListener("change", () => coverPicker.refresh());
+
+  const openLibrary = isNew ? createOpenLibrarySearch({ title, year, picker, coverPicker }) : null;
 
   // the label points to the picker's search box, the list of checkboxes is named by the same label
   const authorsField = field({ name: "authorIds", label: t.books.fieldAuthors, control: picker.element, hint: t.books.authorsHint, optional: true });
@@ -75,6 +84,7 @@ async function showBookForm({ book = null, onSaved = () => {} }) {
       field({ name: "mode", label: t.books.fieldMode, control: mode, optional: true }),
       field({ name: "content", label: t.books.fieldContent, control: content, optional: true })),
     themePicker.field,
+    coverPicker.element,
     readingSection,
   );
 
@@ -93,7 +103,7 @@ async function showBookForm({ book = null, onSaved = () => {} }) {
     event.preventDefault();
     const withReading = Boolean(readingSection?.open);
     const values = { title: title.value, publicationYear: year.value, form: form_.value, mode: mode.value, content: content.value };
-    const errors = { ...validateBook(values), ...(withReading ? reading.validate() : {}) };
+    const errors = { ...validateBook(values), ...coverPicker.validate(), ...(withReading ? reading.validate() : {}) };
     if (hasErrors(errors)) {
       showErrors(formEl, errors);
       return;
@@ -112,11 +122,19 @@ async function showBookForm({ book = null, onSaved = () => {} }) {
           form: values.form || null,
           mode: values.mode || null,
           content: values.content || null,
+          coverUrl: coverPicker.payloadUrl(),
         });
         if (isNew) createdBook = saved;
       } catch (error) {
         handleError(formEl, error);
         return;
+      }
+
+      try {
+        await coverPicker.afterSave(saved.id);
+      } catch (error) {
+        // the book is saved; only the image failed, so say so and keep going
+        toastError(error.status === 400 && error.errors.length ? error.errors[0].message : t.books.coverNotSaved);
       }
 
       if (withReading) {
@@ -130,6 +148,17 @@ async function showBookForm({ book = null, onSaved = () => {} }) {
           }
           return;
         }
+      }
+
+      // a new book saved without a cover gets one from Open Library in the background, when it is found
+      if (isNew && coverPicker.isEmpty()) {
+        const names = picker.selectedIds().map((id) => authors.find((a) => a.id === id)?.name).filter(Boolean);
+        autoCover(saved, names).then((updated) => {
+          if (updated) {
+            toast(t.books.coverFoundAutomatically(updated.title));
+            onSaved(updated);
+          }
+        });
       }
 
       finished = true;
@@ -271,7 +300,7 @@ function createThemePicker(themes, initial) {
 
 // ---------- Open Library autofill (FR-14) ----------
 
-function createOpenLibrarySearch({ title, year, picker }) {
+function createOpenLibrarySearch({ title, year, picker, coverPicker }) {
   const query = input({ type: "search", placeholder: t.books.openLibraryPlaceholder, autocomplete: "off" });
   const button = h("button", { class: "btn btn--secondary", type: "button" }, icon("search"), t.books.openLibrarySearch);
   const results = h("div", { class: "ol-results", "aria-live": "polite" });
@@ -303,6 +332,7 @@ function createOpenLibrarySearch({ title, year, picker }) {
   function use(doc) {
     title.value = doc.title;
     if (doc.year !== null && doc.year <= currentYear()) year.value = String(doc.year);
+    coverPicker.setUrl(doc.coverUrl);
     const missing = [];
     for (const name of doc.authors) {
       const author = picker.findByName(name);

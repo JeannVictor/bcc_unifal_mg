@@ -33,6 +33,11 @@ public class Book {
             inverseJoinColumns = @JoinColumn(name = "theme_id"))
     private List<Theme> themes = new ArrayList<>();
 
+    @Column(length = 2048)
+    private String coverUrl;          // external image (Open Library or pasted URL)
+
+    private Long coverVersion;        // set when an image was uploaded (see BookCover); changes on every upload
+
     @ManyToOne(fetch = FetchType.LAZY, optional = false)   // every record belongs to one user
     @JoinColumn(name = "owner_id", nullable = false)
     private AppUser owner;

@@ -11,7 +11,9 @@ import org.springframework.transaction.annotation.Transactional;
 import tools.jackson.databind.ObjectMapper;
 
 import java.io.InputStream;
+import java.text.Normalizer;
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
 import java.util.function.Function;
 import java.util.stream.Collectors;
@@ -26,6 +28,7 @@ public class SeedService {
     private final AuthorRepository authorRepository;
     private final BookRepository bookRepository;
     private final ReadingRepository readingRepository;
+    private final BookCoverRepository bookCoverRepository;
     private final CurrentUserService currentUser;
 
     public boolean hasCountries() {
@@ -82,6 +85,7 @@ public class SeedService {
             b.setForm(s.form());
             b.setMode(s.mode());
             b.setContent(s.content());
+            b.setCoverUrl(s.coverUrl() != null ? s.coverUrl() : seedCover(s.id()));
             b.setOwner(owner);
             if (s.authorIds() != null) {
                 for (Long aid : s.authorIds()) {
@@ -113,6 +117,62 @@ public class SeedService {
         System.out.println(">>> Seed data loaded.");
     }
 
+    // ---------- covers of the seed books (seed-covers.json, kept apart from the instructor's seed.json) ----------
+
+    /** Cover found on Open Library for one book of seed.json. */
+    public record SeedCover(String title, String coverUrl) {}
+
+    private Map<String, SeedCover> seedCovers;
+
+    private String seedCover(Long seedBookId) {
+        SeedCover cover = seedCovers().get(String.valueOf(seedBookId));
+        return cover == null ? null : cover.coverUrl();
+    }
+
+    private Map<String, SeedCover> seedCovers() {
+        if (seedCovers == null) {
+            ClassPathResource resource = new ClassPathResource("seed-covers.json");
+            if (!resource.exists()) {
+                seedCovers = Map.of();
+            } else {
+                try (InputStream is = resource.getInputStream()) {
+                    seedCovers = objectMapper.readValue(is,
+                            objectMapper.getTypeFactory().constructMapType(HashMap.class, String.class, SeedCover.class));
+                } catch (Exception e) {
+                    throw new IllegalStateException("Failed to read seed-covers.json", e);
+                }
+            }
+        }
+        return seedCovers;
+    }
+
+    /**
+     * Gives the seed's covers to books created before covers existed (same title as a seed book,
+     * no cover yet). Runs at startup; a book that already has a cover is never touched.
+     */
+    @Transactional
+    public int backfillSeedCovers() {
+        Map<String, String> coverByTitle = new HashMap<>();
+        seedCovers().values().forEach(c -> coverByTitle.put(key(c.title()), c.coverUrl()));
+        if (coverByTitle.isEmpty()) return 0;
+
+        int updated = 0;
+        List<Book> withoutCover = bookRepository.findAllByCoverUrlIsNullAndCoverVersionIsNull();
+        for (Book book : withoutCover) {
+            String url = coverByTitle.get(key(book.getTitle()));
+            if (url != null) {
+                book.setCoverUrl(url);
+                updated++;
+            }
+        }
+        return updated;
+    }
+
+    private static String key(String title) {
+        return Normalizer.normalize(title == null ? "" : title, Normalizer.Form.NFD)
+                .replaceAll("\\p{M}", "").toLowerCase().trim();
+    }
+
     private SeedData readSeedFile() {
         try (InputStream is = new ClassPathResource("seed.json").getInputStream()) {
             return objectMapper.readValue(is, SeedData.class);
@@ -125,6 +185,7 @@ public class SeedService {
     @Transactional
     public void clearUserData(Long ownerId) {
         readingRepository.deleteAll(readingRepository.findAllByBookOwnerId(ownerId));
+        bookCoverRepository.deleteAll(bookCoverRepository.findAllByBookOwnerId(ownerId));
         bookRepository.deleteAll(bookRepository.findAllByOwnerId(ownerId));
         authorRepository.deleteAll(authorRepository.findAllByOwnerId(ownerId));
         themeRepository.deleteAll(themeRepository.findAllByOwnerId(ownerId));

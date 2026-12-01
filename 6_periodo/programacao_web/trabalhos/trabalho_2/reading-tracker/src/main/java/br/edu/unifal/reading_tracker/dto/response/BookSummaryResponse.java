@@ -12,9 +12,10 @@ public record BookSummaryResponse(
         @Schema(example = "58") Long id,
         @Schema(example = "The Brothers Karamazov") String title,
         @Schema(example = "1880", nullable = true) Integer publicationYear,
-        @ArraySchema(schema = @Schema(example = "Fyodor Dostoevsky")) List<String> authorNames) {
+        @ArraySchema(schema = @Schema(example = "Fyodor Dostoevsky")) List<String> authorNames,
+        @Schema(description = "Cover of the book, or null", nullable = true) String coverUrl) {
     public static BookSummaryResponse from(Book book) {
         return new BookSummaryResponse(book.getId(), book.getTitle(), book.getPublicationYear(),
-                book.getAuthors().stream().map(Author::getName).toList());
+                book.getAuthors().stream().map(Author::getName).toList(), BookResponse.coverUrlOf(book));
     }
 }

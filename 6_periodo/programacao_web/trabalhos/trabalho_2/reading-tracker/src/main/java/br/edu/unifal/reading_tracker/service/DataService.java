@@ -67,7 +67,8 @@ public class DataService {
                         .map(b -> new BookSeed(b.getId(), b.getTitle(),
                                 b.getAuthors().stream().map(Author::getId).toList(),
                                 b.getPublicationYear(), b.getForm(), b.getMode(), b.getContent(),
-                                b.getThemes().stream().map(Theme::getId).toList()))
+                                b.getThemes().stream().map(Theme::getId).toList(),
+                                b.getCoverUrl()))   // uploaded images stay in this database only
                         .toList(),
                 readingRepository.findAllByBookOwnerId(ownerId).stream()
                         .sorted(Comparator.comparing(Reading::getId))
@@ -116,7 +117,7 @@ public class DataService {
             BookRequest request = new BookRequest(b.title(),
                     orEmpty(b.authorIds()).stream().map(id -> resolve(authorIds, id, path + ".authorIds", "Author")).toList(),
                     orEmpty(b.themeIds()).stream().map(id -> resolve(themeIds, id, path + ".themeIds", "Theme")).toList(),
-                    b.publicationYear(), b.form(), b.mode(), b.content());
+                    b.publicationYear(), b.form(), b.mode(), b.content(), b.coverUrl());
             Long id = create(path, request, () -> bookService.createBook(request).id());
             remember(bookIds, b.id(), id);
         }

@@ -19,7 +19,9 @@ public record ReadingResponse(
         @Schema(example = "8.5", nullable = true) Double grade,
         @Schema(example = "Maria", nullable = true) String recommendedBy,
         @Schema(example = "High", nullable = true) String priority,
-        @Schema(example = "Re-read the epilogue.", nullable = true) String notes
+        @Schema(example = "Re-read the epilogue.", nullable = true) String notes,
+        @Schema(description = "Cover of the book, or null", example = "https://covers.openlibrary.org/b/id/8231856-M.jpg", nullable = true)
+        String coverUrl
 ) {
     public static ReadingResponse from(Reading reading) {
         return new ReadingResponse(
@@ -32,7 +34,8 @@ public record ReadingResponse(
                 reading.getGrade(),
                 reading.getRecommendedBy(),
                 reading.getPriority(),
-                reading.getNotes()
+                reading.getNotes(),
+                BookResponse.coverUrlOf(reading.getBook())
         );
     }
 }

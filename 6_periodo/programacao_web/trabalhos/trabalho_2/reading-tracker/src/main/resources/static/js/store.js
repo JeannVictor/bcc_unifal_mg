@@ -29,7 +29,8 @@ async function ensureCsrfToken() {
 
 async function request(method, path, body) {
   const headers = { Accept: "application/json" };
-  if (body !== undefined) headers["Content-Type"] = "application/json";
+  const isForm = body instanceof FormData;   // multipart: the browser sets Content-Type with the boundary
+  if (body !== undefined && !isForm) headers["Content-Type"] = "application/json";
   if (method !== "GET") {
     await ensureCsrfToken();
     headers[XSRF_HEADER] = readCookie(XSRF_COOKIE);
@@ -41,7 +42,7 @@ async function request(method, path, body) {
       method,
       headers,
       credentials: "same-origin",
-      body: body === undefined ? undefined : JSON.stringify(body),
+      body: body === undefined || isForm ? body : JSON.stringify(body),
     });
   } catch {
     throw new ApiError(0, t.app.offline);
@@ -103,6 +104,16 @@ export function saveBook(book) {
 /** Deleting a book also deletes its readings (done by the API). */
 export const deleteBook = (id) => del(`/api/books/${id}`);
 
+/** Stores an image file as the book's cover (in this application's database). Returns the updated book. */
+export function uploadCover(bookId, file) {
+  const form = new FormData();
+  form.append("file", file);
+  return put(`/api/books/${bookId}/cover`, form);
+}
+
+/** Removes the cover of a book (uploaded image and external URL). */
+export const deleteCover = (bookId) => del(`/api/books/${bookId}/cover`);
+
 // ---------- readings ----------
 
 export const getReadings = () => get("/api/readings");
@@ -133,9 +144,11 @@ export const resetData = () => post("/api/reset");
 // ---------- Open Library (external, FR-14) ----------
 
 const OPEN_LIBRARY = "https://openlibrary.org/search.json";
+// default=false: a missing cover answers 404 (and the app shows its generated cover) instead of a blank image
+const openLibraryCover = (coverId, size) => `https://covers.openlibrary.org/b/id/${coverId}-${size}.jpg?default=false`;
 
 export async function searchOpenLibrary(query) {
-  const params = new URLSearchParams({ q: query, fields: "key,title,author_name,first_publish_year", limit: "6" });
+  const params = new URLSearchParams({ q: query, fields: "key,title,author_name,first_publish_year,cover_i", limit: "8" });
   let response;
   try {
     response = await fetch(`${OPEN_LIBRARY}?${params}`);
@@ -149,5 +162,7 @@ export async function searchOpenLibrary(query) {
     title: doc.title ?? "",
     authors: doc.author_name ?? [],
     year: Number.isInteger(doc.first_publish_year) ? doc.first_publish_year : null,
+    coverUrl: Number.isInteger(doc.cover_i) ? openLibraryCover(doc.cover_i, "M") : null,
+    coverThumb: Number.isInteger(doc.cover_i) ? openLibraryCover(doc.cover_i, "S") : null,
   }));
 }

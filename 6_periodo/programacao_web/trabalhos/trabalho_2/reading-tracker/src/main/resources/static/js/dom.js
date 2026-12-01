@@ -44,7 +44,6 @@ export function uid(prefix = "id") {
 // ---------- icons (24x24 stroke icons drawn for this app) ----------
 
 const ICONS = {
-  logo: ["M5 4.5h9a3 3 0 0 1 3 3V20H8a3 3 0 0 1-3-3z", "M17 7.5h2V20h-2", "M9 4.5V12l2-1.4 2 1.4V4.5"],
   log: ["M8 6h12", "M8 12h12", "M8 18h12", "M4 6h.01", "M4 12h.01", "M4 18h.01"],
   wishlist: ["M7 3.5h10a1 1 0 0 1 1 1V21l-6-4-6 4V4.5a1 1 0 0 1 1-1z"],
   books: ["M4 4h4v16H4z", "M10 4h4v16h-4z", "M16.5 4.6l3.8 1 -3.6 14.4 -3.8-1z"],
@@ -69,7 +68,37 @@ const ICONS = {
   open: ["M14 4h6v6", "M20 4l-9 9", "M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"],
   play: ["M7 4.5v15l12-7.5z"],
   reread: ["M20 12a8 8 0 1 1-2.3-5.7", "M20 4v4.5h-4.5"],
+  image: ["M4 5h16v14H4z", "M4 16l5-5 4 4 2-2 5 5", "M15.5 9.5h.01"],
+  grid: ["M4 4h6v7H4z", "M14 4h6v7h-6z", "M4 14h6v6H4z", "M14 14h6v6h-6z"],
+  list: ["M9 6h11", "M9 12h11", "M9 18h11", "M4 5h2v2H4z", "M4 11h2v2H4z", "M4 17h2v2H4z"],
+  home: ["M4 11l8-6.5 8 6.5", "M6 9.5V20h12V9.5", "M10 20v-5h4v5"],
+  account: ["M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8z", "M4.5 20.5a7.5 7.5 0 0 1 15 0"],
 };
+
+// Logo mark: three books on a shelf with the amber ribbon bookmark. Colors come from tokens via CSS classes.
+const LOGO_SHAPES = [
+  ["rect", "logo__bg", { width: 64, height: 64, rx: 14 }],
+  ["rect", "logo__book-1", { x: 13, y: 19, width: 9, height: 30, rx: 2 }],
+  ["rect", "logo__book-2", { x: 24, y: 12, width: 11, height: 37, rx: 2 }],
+  ["path", "logo__book-3", { d: "M38 49h8.5l5.5-27.5h-8.5z" }],
+  ["rect", "logo__shelf", { x: 9, y: 49, width: 46, height: 3.5, rx: 1.75 }],
+  ["path", "logo__ribbon", { d: "M27.5 12h4.5v43l-2.25-3-2.25 3z" }],
+];
+
+export function logoMark() {
+  const svg = document.createElementNS(SVG_NS, "svg");
+  svg.setAttribute("viewBox", "0 0 64 64");
+  svg.setAttribute("class", "logo");
+  svg.setAttribute("aria-hidden", "true");
+  svg.setAttribute("focusable", "false");
+  for (const [tag, className, attrs] of LOGO_SHAPES) {
+    const shape = document.createElementNS(SVG_NS, tag);
+    shape.setAttribute("class", className);
+    for (const [key, value] of Object.entries(attrs)) shape.setAttribute(key, String(value));
+    svg.append(shape);
+  }
+  return svg;
+}
 
 export function icon(name, label) {
   const svg = document.createElementNS(SVG_NS, "svg");

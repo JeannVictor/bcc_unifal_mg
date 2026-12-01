@@ -27,5 +27,6 @@ public class SeedLoader implements CommandLineRunner {
         if (appUserRepository.count() == 0) {
             authService.createUser(DEMO_USERNAME, DEMO_PASSWORD);   // also loads the seed data for it
         }
+        seedService.backfillSeedCovers();
     }
 }

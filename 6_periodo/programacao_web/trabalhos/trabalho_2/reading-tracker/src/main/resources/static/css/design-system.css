@@ -57,3 +57,10 @@
   line-height: var(--lh-tight);
   letter-spacing: -0.02em;
 }
+
+.ds__covers {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(8rem, 1fr));
+  gap: var(--s-4);
+  max-width: 40rem;
+}

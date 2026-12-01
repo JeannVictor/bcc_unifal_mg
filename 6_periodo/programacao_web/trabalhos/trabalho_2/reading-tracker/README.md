@@ -1,21 +1,115 @@
 # Reading Tracker
 
-Full-stack web application to manage authors, books and readings. The reading log and the wishlist live in the same place: a book on the wishlist is a book with one reading whose status is *Want to read*.
+Full-stack web application that replaces a reading log kept in a Word document. It manages authors, books and readings, keeps the reading log and the wishlist in the same place, and computes the views (books by century, authors by nationality, statistics) from the data instead of typing them by hand.
 
-Semester assignment for Web Programming – UNIFAL-MG.
+Semester assignment for **Web Programming** (Programação Web), Bachelor's in Computer Science, UNIFAL-MG, 2026 – Prof. Rodrigo Martins Pagliares.
+
+## Team
+
+| Name | Student ID |
+|---|---|
+| Jeann Victor Batista | _to fill in_ |
+| Nicolas Rodrigues Teixeira de Oliveira | _to fill in_ |
+| Thallysson Luis Teixeira de Carvalho | _to fill in_ |
+| Thiago Martins da Silva | _to fill in_ |
+| Pedro Augusto de Souza Finochio | _to fill in_ |
+
+**Video (Delivery 2):** _link to be added_
+
+## The assignment
+
+### The problem
+
+A reader keeps the books they have read, and the books they want to read, in a Word document (`How_Books_Read_Currently_Tracked.pdf`, the requirements source). The document has the problems the application must solve:
+
+- **Inconsistent structure.** Recent years record year, form, mode, content and theme; older years only title, author and grade.
+- **Mixed languages and values.** "Romance" next to "Novel", "Prosa" next to "Prose", grades written as "7", "7,0", "7.5" and "7,5".
+- **One author, many spellings** (Dostoevsky / Dostoiévski, Chekhov / Tchekhov) and **typos** ("Ray Bradburry", "2001 - A Space Oddity").
+- **Views kept by hand fall out of date.** The lists of books by century and of authors by nationality are incomplete, misnumbered and inconsistently classified.
+- **The wishlist is mixed with the reading log**, often without author, year or grade, sometimes with a note on who recommended the book.
+- **Missing data.** Many entries lack a grade, a year or a classification, and nothing shows which ones still need attention.
+
+The application replaces the document with structured data, validated input and views computed automatically. The interface and its controlled values are in US English; book titles and author names stay as recorded, in their original language. Interface text is kept in one place so it could be translated later.
+
+### Deliveries
+
+| Delivery | Due (Brasília time) | Scope | Points |
+|---|---|---|---|
+| 1 – Frontend | Nov 20, 2026, 23:59 | Complete interface in vanilla HTML, CSS and JavaScript, data stored in the browser (`localStorage`) | 5.0 |
+| 2 – Full stack | Dec 11, 2026, 23:59 | Spring Boot REST API, persistence, and the Delivery 1 frontend switched to the API | 5.0 |
+
+The assignment is worth 10 points (weight 0.3 in the course grade). Teams have up to 5 students. Each delivery is graded on the commit tagged `delivery-1` / `delivery-2` in a public GitHub repository and is submitted by email with the repository link, a self-assessment (0.0–5.0) and, for Delivery 2, a video of up to 15 minutes: first a demo of every requirement (including data surviving a restart), then a walkthrough of controllers, services, repositories, persistence configuration and the frontend API calls.
+
+### Technical constraints
+
+| Layer | Required | Allowed | Not allowed |
+|---|---|---|---|
+| Frontend | Vanilla HTML, CSS and JavaScript; `fetch` | Chart.js or a similar small charting library, Google Fonts, icon fonts | Frameworks and UI libraries (React, Vue, Angular, jQuery, Bootstrap, Tailwind…), TypeScript, npm, bundlers |
+| Backend | Java 21+, Spring Boot 4.x, Maven or Gradle, REST with JSON | Spring Web, Spring Data JPA, Bean Validation, Lombok, a database driver (e.g. H2 and its console), DevTools, test starter | Server-side HTML (Thymeleaf, JSP) |
+| Persistence | Data survives a restart | Any option (H2 in a file is the recommended one) | Data kept only in memory |
+
+Any other library needs the instructor's approval by email, recorded in the README. Code must be organized in **controllers** (HTTP), **services** (rules) and **repositories** (data). The whole application starts with one command, `./mvnw spring-boot:run`, with nothing installed besides Java.
+
+### Domain model
+
+- **Author** – name (required, unique ignoring case), nationality (one country from a fixed list), birth date (not in the future), death date (after the birth date).
+- **Book** – title (required), zero or more authors (chosen from existing ones, never retyped), original publication year (not in the future, negative = BC, year 0 invalid), form, mode of expression, content and themes (chosen or created on the spot, no duplicates). A book may be saved with only its title.
+- **Reading** – one time the person read, or plans to read, a book. Status (*Want to read*, *Reading*, *Paused*, *Read*, *Abandoned*), year read (required when *Read*, optional when *Abandoned*, empty otherwise; not before the publication year), grade (0.0–10.0 in steps of 0.5), recommended by, priority (*Low*, *Medium*, *High*, only for *Want to read*) and notes.
+- **Theme** and **Country** – simple records with an ID and a name. Countries come from the seed and cannot be changed through the application.
+
+Keeping books and readings apart lets a book be read more than once and puts the wishlist and the reading log in the same place: a book on the wishlist is a book with one reading whose status is *Want to read*.
+
+### Seed data
+
+The instructor provides the cleaned reading log as `seed.json` (`src/main/resources/seed.json`): 143 readings from 2021 to 2026, 143 books, 101 authors, 132 themes and 27 countries. Many records are incomplete on purpose (books with only a title, authors without dates, no form or theme before 2024), and every view must handle those gaps. The seed is loaded on first use only; *Reset data* deletes everything and loads it again.
+
+## Requirement checklist
+
+Core requirements (FR-01 to FR-07) are mandatory; FR-08 to FR-18 are optional exercises.
+
+| ID | Requirement | Status | Where |
+|---|---|---|---|
+| FR-01 | Manage authors (an author linked to a book cannot be deleted; the message names the books) | ✅ Implemented | Authors page; `AuthorController`, `AuthorService` |
+| FR-02 | Manage books (authors and themes chosen from existing records, new theme on the spot) | ✅ Implemented | Books page and book form; `BookController`, `BookService` |
+| FR-03 | Manage readings (first reading in the book form; deleting a book says how many readings go with it) | ✅ Implemented | Book form, book details; `ReadingController`, `ReadingService` |
+| FR-04 | Status workflow (year required for *Read*, priority cleared when leaving *Want to read*, confirmation before clearing values) | ✅ Implemented | Reading form; `ReadingService` |
+| FR-05 | Reading log, sortable by every column, missing values as "-" and sorted last | ✅ Implemented | Log page (`js/views/log.js`, `js/log-model.js`) |
+| FR-06 | Validation in the form, with a message next to each field, checked again on the server | ✅ Implemented | `js/validation.js`; DTO annotations and services; `GlobalExceptionHandler` |
+| FR-07 | Seed data on first use; *Reset data* after confirmation | ✅ Implemented | Data page; `SeedLoader`, `SeedService`, `POST /api/reset` |
+| FR-08 | Filters and search on the reading log | ✅ Implemented | Log page; query parameters of `GET /api/readings` |
+| FR-09 | Wishlist sorted by priority, with who recommended each book | ✅ Implemented | Wishlist page; `GET /api/readings/wishlist` |
+| FR-10 | Books by century (with *Unknown century*) | ✅ Implemented | Views page; `GET /api/books/by-century` |
+| FR-11 | Authors by nationality, with dates, age and books read (with *Unknown*) | ✅ Implemented | Views page; `GET /api/authors/by-nationality` |
+| FR-12 | Statistics (books per year, averages per year, nationality and form, top 10) | ✅ Implemented | Stats page; `GET /api/stats` |
+| FR-13 | Charts | ✅ Implemented | Stats page, Chart.js (`js/charts.js`) |
+| FR-14 | Autofill from Open Library | ✅ Implemented | Book form; `searchOpenLibrary` in `js/store.js` |
+| FR-15 | Import and export (JSON) | ✅ Implemented | Data page; `GET /api/export`, `POST /api/import` |
+| FR-16 | Users and login, each with a private list | ✅ Implemented | Sign-in page; Spring Security, `AuthController` |
+| FR-17 | External database with Docker | ❌ Not implemented | — |
+| FR-18 | DTOs and global error handling | ✅ Implemented | `dto/request`, `dto/response`; `GlobalExceptionHandler` |
+
+Extras beyond the statement: book covers (real covers for 133 of the 143 seed books, search on Open Library, or upload of an image), a Home page with a summary of the year, and interactive API documentation (Swagger UI).
 
 ## Tech stack
 
 | Layer | Technology |
 |---|---|
-| Backend | Java 21, Spring Boot 4, Spring Web, Spring Data JPA, Bean Validation, Spring Security, Lombok |
+| Frontend | HTML, CSS and JavaScript modules (no framework, no build step), Chart.js 4 from a CDN, Google Fonts (DM Serif Display, Plus Jakarta Sans) |
+| Backend | Java 21, Spring Boot 4.1, Spring Web, Spring Data JPA, Bean Validation, Spring Security, Lombok |
 | Persistence | H2 stored in a file (`./data/readingtracker`) |
 | API documentation | springdoc-openapi (Swagger UI) |
 | Build | Maven (wrapper included) |
 
+### Libraries outside the allowed list
+
+| Library | Why | Approval |
+|---|---|---|
+| Spring Security | Login and private lists (FR-16) | Allowed by the statement for FR-16 |
+| springdoc-openapi | Interactive API documentation at `/docs` | _Pending: to be requested by email_ |
+
 ## Running
 
-Requires only Java 21 or newer. From the project folder:
+Requires only **Java 21 or newer** (the project targets Java 21; it was tested with OpenJDK 25). From the project folder:
 
 ```bash
 ./mvnw spring-boot:run
@@ -37,6 +131,36 @@ On the first run the database is empty: the countries of `seed.json` are loaded 
 | `demo` | `demo1234` |
 
 Every new account also starts with the seed data. Data survives restarts. To start over with IDs from 1, stop the application, delete the `data/` folder and start it again.
+
+## Project structure
+
+```
+src/main/java/br/edu/unifal/reading_tracker/
+├── controller/   HTTP only: routes, status codes, request/response DTOs
+├── service/      Business rules and validation (Section 4 rules)
+├── repository/   Spring Data JPA repositories and filter specifications
+├── entity/       JPA entities (Author, Book, Reading, Theme, Country, AppUser, BookCover)
+├── dto/          Request and response classes (the API never exposes entities)
+├── exception/    Exceptions and the global handler (one error format)
+├── security/     Current user and login
+├── seed/         Shape of seed.json
+└── config/       Security, OpenAPI and the seed loader (CommandLineRunner)
+
+src/main/resources/
+├── seed.json          Instructor's seed data (unchanged)
+├── seed-covers.json   Real covers for the seed books
+└── static/            Frontend served by Spring Boot
+    ├── index.html
+    ├── css/           tokens, base, layout, components, views
+    └── js/
+        ├── store.js       The only module that talks to the API
+        ├── validation.js  Form rules (same as the server)
+        ├── charts.js      Chart.js charts
+        ├── strings.js     All interface text
+        ├── views/         One module per page
+        ├── forms/         Author, book and reading forms
+        └── ui/            Dialogs, toasts, navigation, covers
+```
 
 ## API
 
@@ -82,7 +206,10 @@ All endpoints except the first three public ones may also answer `401` (no sessi
 | `POST` | `/api/books` | Create a book | 201 | 400 |
 | `GET` | `/api/books/{id}` | Get one book | 200 | 404 |
 | `PUT` | `/api/books/{id}` | Update a book | 200 | 400, 404 |
-| `DELETE` | `/api/books/{id}` | Delete a book and its readings | 204 | 404 |
+| `DELETE` | `/api/books/{id}` | Delete a book, its readings and its cover | 204 | 404 |
+| `PUT` | `/api/books/{id}/cover` | Upload a cover image (multipart, part `file`) | 200 | 400, 404 |
+| `GET` | `/api/books/{id}/cover` | Uploaded cover image | 200 | 404 |
+| `DELETE` | `/api/books/{id}/cover` | Remove the cover (uploaded or external) | 204 | 404 |
 | `GET` | `/api/books/{id}/readings` | List the readings of a book | 200 | 404 |
 | `POST` | `/api/books/{id}/readings` | Add a reading to a book | 201 | 400, 404 |
 | `GET` | `/api/readings` | List readings (reading log), with optional filters (FR-08) | 200 | |
@@ -157,6 +284,11 @@ A request with malformed JSON (for example `"birthDate": "abc"`) returns `400` w
 | `form` | no | `Novel`, `Novella`, `Short Story`, `Short Story Collection`, `Play`, `Essay`, `Treatise`, `Diary`, `Graphic Novel` |
 | `mode` | no | `Prose`, `Drama`, `Poetry`, `Sequential Art` |
 | `content` | no | `Fiction`, `Non-fiction` |
+| `coverUrl` | no | External image, `http://` or `https://`, up to 2048 characters |
+
+**Book covers.** A book shows either an external image (`coverUrl`, e.g. from Open Library) or an image uploaded to the application (`PUT /api/books/{id}/cover`: JPEG, PNG, WebP or GIF, up to 2 MB, stored in the database in the `book_cover` table). In responses, `coverUrl` is the image to display: for an uploaded image it points to `/api/books/{id}/cover?v=...`, and `coverUploaded` is `true`. A new external URL replaces an uploaded image. Exports keep external URLs; uploaded images stay in the database. Books without a cover get a generated cover in the interface.
+
+**Seed covers.** `src/main/resources/seed-covers.json` maps each book of the instructor's `seed.json` (left unchanged) to a real cover: 133 of 143 books, from Open Library and Wikipedia, each matched by title and author and checked by hand. Every new account and every reset starts with these covers, and at startup books from the seed that still have no cover receive theirs. A new book saved without a cover gets one from Open Library automatically when its title and author match.
 
 **Reading**
 
@@ -614,3 +746,15 @@ The logged-in user's authors, books, themes and readings are deleted and `seed.j
 ```json
 { "status": 400, "message": "Validation failed", "errors": [ { "field": "books[0].authorIds", "message": "Author 99999 not found in the file" } ] }
 ```
+
+## AI usage
+
+| Tool | Used for | Parts affected |
+|---|---|---|
+| Claude Code (Anthropic, Claude Opus) | Explained Spring Boot, JPA, REST and validation concepts; reviewed the team's backend code and suggested fixes | Entities, repositories, services and controllers for authors, books, readings and themes |
+| Claude Code (Anthropic, Claude Opus) | Generated code for the optional requirements and authentication | FR-08 to FR-12, FR-15, FR-16 and FR-18: `SecurityConfig`, `security/`, `AuthController`, `ReportService`, `DataService`, `ReadingSpecifications`, `GlobalExceptionHandler` |
+| Claude Code (Anthropic, Claude Opus) | Generated the frontend, from the team's specification, and the visual design | `src/main/resources/static/` (HTML, CSS and JavaScript) |
+| Claude Code (Anthropic, Claude Opus) | Generated the book cover feature and found the seed covers on Open Library and Wikipedia | `BookCover`, `BookCoverService`, `seed-covers.json`, `js/covers.js`, `js/forms/cover-picker.js` |
+| Claude Code (Anthropic, Claude Opus) | Wrote this README and the API documentation | `README.md`, `OpenApiConfig` |
+
+Every member reviewed and is able to explain the code above.

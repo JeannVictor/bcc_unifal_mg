@@ -8,6 +8,7 @@ import { DEFAULT_SORT, EMPTY_FILTERS, applyFilters, buildRows, hasActiveFilters,
 import { compareText, debounce, dash, formatGrade, joinNames } from "../utils.js";
 import { field, input, select } from "../ui/form.js";
 import { attentionMarks, emptyState, errorState, pageHead, ribbon, skeleton } from "../ui/page.js";
+import { cover } from "../ui/cover.js";
 import { openReadingForm } from "../forms/reading-form.js";
 import { openBookDetails } from "../forms/book-details.js";
 
@@ -24,7 +25,7 @@ const COLUMNS = [
 ];
 
 export async function renderLog(container, { refresh }) {
-  const head = pageHead({ title: t.log.title });
+  const head = pageHead({ eyebrow: t.log.eyebrow, title: t.log.title, addBook: true });
   const body = h("div", {}, skeleton(8));
   clear(container).append(head, body);
 
@@ -102,9 +103,11 @@ export async function renderLog(container, { refresh }) {
 function rowElement(row, refresh) {
   const book = row.book ?? { id: row.reading.bookId, title: row.title };
   return h("tr", {},
-    h("td", { class: "cell-main", "data-label": t.log.colTitle },
-      h("span", { class: "cell-title", text: row.title }),
-      attentionMarks(row.flags)),
+    h("td", { class: "cell-main cell-with-cover", "data-label": t.log.colTitle },
+      cover({ title: row.title, coverUrl: row.reading.coverUrl, size: "xs" }),
+      h("span", {},
+        h("span", { class: "cell-title", text: row.title }),
+        attentionMarks(row.flags))),
     h("td", { "data-label": t.log.colAuthors, text: joinNames(row.authors) }),
     h("td", { "data-label": t.log.colStatus }, ribbon(row.status)),
     h("td", { class: "col-num", "data-label": t.log.colYear, text: dash(row.yearRead) }),

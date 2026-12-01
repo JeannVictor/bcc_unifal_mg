@@ -15,6 +15,9 @@ public interface BookRepository extends JpaRepository<Book,Long> {
 
     boolean existsByIdAndOwnerId(Long id, Long ownerId);
 
+    // books without any cover (startup backfill of the seed covers, every user)
+    List<Book> findAllByCoverUrlIsNullAndCoverVersionIsNull();
+
     // the author was already checked to belong to the user
     List<Book> findByAuthorsId(Long authorId);
 }

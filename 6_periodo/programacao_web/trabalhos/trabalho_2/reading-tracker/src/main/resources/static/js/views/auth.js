@@ -1,6 +1,6 @@
 // Sign in / create account. Every user has a private library that starts with the sample data.
 
-import { clear, h, icon } from "../dom.js";
+import { clear, h, logoMark } from "../dom.js";
 import { t } from "../strings.js";
 import { register, signIn } from "../store.js";
 import { hasErrors, validateAccount } from "../validation.js";
@@ -23,7 +23,7 @@ export function renderAuth(container, { onSignedIn }) {
     } });
 
     clear(container).append(h("div", { class: "auth__card" },
-      h("div", { class: "auth__brand" }, icon("logo"), h("span", { class: "title", text: t.app.name })),
+      h("div", { class: "auth__brand" }, logoMark(), h("span", { class: "title", text: t.app.name })),
       h("h1", { text: registering ? t.auth.registerTitle : t.auth.signInTitle }),
       h("p", { class: "auth__lede", text: t.auth.lede }),
       form,

@@ -8,6 +8,7 @@ import { alertDialog, confirmDialog } from "../ui/dialog.js";
 import { withBusy } from "../ui/form.js";
 import { pageHead } from "../ui/page.js";
 import { toast, toastError } from "../ui/toast.js";
+import { findMissingCovers } from "../covers.js";
 
 export function renderData(container, { refresh, onSignOut, user }) {
   const exportJson = h("button", { class: "btn btn--secondary", type: "button" }, icon("download"), t.data.exportJson);
@@ -17,6 +18,19 @@ export function renderData(container, { refresh, onSignOut, user }) {
   const file = h("input", { type: "file", id: fileId, accept: "application/json,.json", class: "file-input" });
   const importButton = h("button", { class: "btn btn--primary", type: "button" }, icon("upload"), t.data.importButton);
   const reset = h("button", { class: "btn btn--danger", type: "button" }, icon("reset"), t.data.resetButton);
+  const coversButton = h("button", { class: "btn btn--primary", type: "button" }, icon("image"), t.data.coversButton);
+  const coversProgress = h("p", { class: "cover-progress", role: "status" });
+
+  coversButton.addEventListener("click", () => withBusy(coversButton, async () => {
+    try {
+      const result = await findMissingCovers((done, total) => { coversProgress.textContent = t.data.coversProgress(done, total); });
+      const message = result.total === 0 ? t.data.coversNothing : t.data.coversDone(result.found, result.missing);
+      coversProgress.textContent = message;
+      toast(message);
+    } catch (error) {
+      toastError(error.message);
+    }
+  }));
 
   exportJson.addEventListener("click", () => withBusy(exportJson, async () => {
     try {
@@ -92,7 +106,7 @@ export function renderData(container, { refresh, onSignOut, user }) {
   });
 
   clear(container).append(
-    pageHead({ title: t.data.title, meta: t.data.meta }),
+    pageHead({ eyebrow: t.data.eyebrow, title: t.data.title, meta: t.data.meta }),
     h("div", { class: "data-grid stagger" },
       h("section", { class: "card data-card" },
         h("h2", { text: t.data.exportTitle }),
@@ -103,6 +117,11 @@ export function renderData(container, { refresh, onSignOut, user }) {
         h("p", { class: "muted", text: t.data.importText }),
         h("div", { class: "field" }, h("label", { class: "field__label", for: fileId, text: t.data.importFile }), file),
         h("div", { class: "btn-row" }, importButton)),
+      h("section", { class: "card data-card" },
+        h("h2", { text: t.data.coversTitle }),
+        h("p", { class: "muted", text: t.data.coversText }),
+        h("div", { class: "btn-row" }, coversButton),
+        coversProgress),
       h("section", { class: "card data-card data-card--danger" },
         h("h2", { text: t.data.resetTitle }),
         h("p", { class: "muted", text: t.data.resetText }),

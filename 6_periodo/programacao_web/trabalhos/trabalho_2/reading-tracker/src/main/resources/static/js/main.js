@@ -7,6 +7,7 @@ import { currentRoute, defineRoute, onRouteChange, refresh, startRouter } from "
 import { destroyCharts } from "./charts.js";
 import { buildNav } from "./ui/nav.js";
 import { setAddBookHandler } from "./ui/page.js";
+import { renderHome } from "./views/home.js";
 import { toast, toastError } from "./ui/toast.js";
 import { openBookForm } from "./forms/book-form.js";
 import { renderAuth } from "./views/auth.js";
@@ -28,6 +29,7 @@ let nav = null;
 let routerStarted = false;
 
 const TITLES = {
+  home: () => t.nav.home_,
   log: () => t.nav.log,
   wishlist: () => t.nav.wishlist,
   books: () => t.nav.books,
@@ -52,7 +54,8 @@ function defineRoutes() {
     // after navigating, move focus to the page title so screen readers announce the new page
     if (focus) document.getElementById("page-title")?.focus({ preventScroll: true });
   };
-  defineRoute("log", page(renderLog), { isDefault: true });
+  defineRoute("home", page(renderHome), { isDefault: true });
+  defineRoute("log", page(renderLog));
   defineRoute("wishlist", page(renderWishlist));
   defineRoute("books", page(renderBooks));
   defineRoute("authors", page(renderAuthors));
@@ -110,8 +113,8 @@ async function handleSignOut() {
 
 async function boot() {
   applyStaticText();
-  setAddBookHandler(openAddBook);
   fab.addEventListener("click", openAddBook);
+  setAddBookHandler(openAddBook);
   defineRoutes();
 
   window.addEventListener("auth:required", () => {

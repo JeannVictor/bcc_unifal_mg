@@ -8,10 +8,12 @@ import { alertDialog, confirmDialog } from "./ui/dialog.js";
 import { attentionMarks, emptyState, ribbon, skeleton } from "./ui/page.js";
 import { toast, toastError } from "./ui/toast.js";
 import { createReadingFields } from "./forms/reading-fields.js";
+import { cover } from "./ui/cover.js";
 
 const DS = {
   title: "Reading Tracker design system",
-  lede: "A clothbound reading journal: green book cloth for navigation, linen pages for content, brass foil for accents and ribbon bookmarks for the status of each reading.",
+  lede: "A library at night: deep navy for navigation, cobalt for actions, blue-grey paper for content, one amber accent for priority and focus, ribbon bookmarks for the status of each reading and covers to recognize each book.",
+  covers: "Covers (image and generated)",
   colors: "Color",
   type: "Typography",
   buttons: "Buttons",
@@ -30,7 +32,7 @@ const DS = {
 
 const SWATCHES = [
   ["--c-paper", "Paper"], ["--c-page", "Page"], ["--c-ink", "Ink"], ["--c-ink-soft", "Ink soft"],
-  ["--c-cloth", "Book cloth"], ["--c-brass", "Brass"], ["--c-brass-fill", "Brass foil"], ["--c-danger", "Oxblood"],
+  ["--c-cloth", "Navy"], ["--c-brass", "Amber text"], ["--c-brass-fill", "Amber"], ["--c-danger", "Danger"],
 ];
 
 const section = (title, ...content) => h("section", { class: "ds__section" }, h("h2", { text: title }), ...content);
@@ -80,6 +82,12 @@ root.append(
         h("td", { "data-label": t.log.colStatus }, ribbon("Read")), h("td", { class: "col-num", "data-label": t.log.colYear, text: "2024" }), h("td", { class: "col-num", "data-label": t.log.colGrade, text: "9.0" })),
       h("tr", {}, h("td", { class: "cell-main", "data-label": t.log.colTitle }, h("span", { class: "cell-title", text: "Noites Brancas" }), attentionMarks(["unclassified"])),
         h("td", { "data-label": t.log.colStatus }, ribbon("Want to read")), h("td", { class: "col-num", "data-label": t.log.colYear, text: t.app.missing }), h("td", { class: "col-num", "data-label": t.log.colGrade, text: t.app.missing })))))),
+
+  section(DS.covers, h("div", { class: "ds__covers" },
+    cover({ title: "Dom Casmurro", authors: ["Machado de Assis"], coverUrl: "https://covers.openlibrary.org/b/id/647501-M.jpg?default=false" }),
+    cover({ title: DS.sample, authors: [DS.sampleAuthor] }),
+    cover({ title: "Noites Brancas", authors: [DS.sampleAuthor] }),
+    cover({ title: "A Moreninha", authors: ["Joaquim Manuel de Macedo"] }))),
 
   section(DS.card, h("div", { class: "card" }, h("div", { class: "card__head" }, h("h3", { text: DS.sample }), ribbon("Reading")), h("p", { class: "muted", text: DS.sampleAuthor }))),
 
