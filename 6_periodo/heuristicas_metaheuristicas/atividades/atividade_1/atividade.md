@@ -1,6 +1,6 @@
 # Uma heurística construtiva para o problema do caminho mais longo
 
-Seja o problema do caminho mais longo como definido no material anexo e disponível em [caminho_mais_longo.pdf](caminhomaislongo.pdf). Para esta atividade (e para as demais), considere o caminho mais longo entre quaisquer par de vértices do grafo.
+Seja o problema do caminho mais longo como definido no material anexo e disponível em [caminho_mais_longo.pdf](caminho_mais_longo.pdf). Para esta atividade (e para as demais), considere o caminho mais longo entre quaisquer par de vértices do grafo.
 
 O objetivo desta atividade prática é desenvolver uma (ou mais) heurística(s) construtiva(s) para o problema do caminho mais longo. Vocês devem utilizar como base a implementação disponível neste diretório, não sendo permitido alterar a maneira como são fornecidas as entradas ou como são produzidas as saídas do programa. 
 

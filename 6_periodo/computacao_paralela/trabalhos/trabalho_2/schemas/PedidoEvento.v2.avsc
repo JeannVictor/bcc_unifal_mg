@@ -1,0 +1,17 @@
+{
+  "type": "record",
+  "name": "PedidoEvento",
+  "namespace": "br.unifal.dce540",
+  "doc": "Versao 2: acrescenta canal_venda com valor padrao (evolucao compativel BACKWARD).",
+  "fields": [
+    {"name": "pedido_id",   "type": "string"},
+    {"name": "cliente_id",  "type": "string"},
+    {"name": "sku",         "type": "string"},
+    {"name": "quantidade",  "type": "int"},
+    {"name": "valor",       "type": "double"},
+    {"name": "ts_evento",   "type": {"type": "long", "logicalType": "timestamp-millis"}},
+    {"name": "etapa",       "type": ["null", "string"], "default": null},
+    {"name": "motivo",      "type": ["null", "string"], "default": null},
+    {"name": "canal_venda", "type": "string", "default": "desconhecido"}
+  ]
+}

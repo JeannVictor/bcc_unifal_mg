@@ -1,0 +1,536 @@
+\documentclass[12pt,a4paper]{article}
+
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage[brazilian]{babel}
+\usepackage{times}
+\renewcommand{\ttdefault}{lmtt} % fonte monoespaçada para os trechos de código
+\usepackage{geometry}
+\usepackage{setspace}
+\usepackage{indentfirst}
+\usepackage{titlesec}
+\usepackage{fancyhdr}
+\usepackage{microtype}
+\usepackage{booktabs}
+\usepackage[labelsep=endash,font=small,justification=centering]{caption}
+\usepackage[hidelinks]{hyperref}
+
+% Configuração baseada na ABNT NBR 14724:2024 e no Manual da UNIFAL-MG.
+\geometry{top=3cm,left=3cm,right=2cm,bottom=2cm,headheight=14.5pt}
+\onehalfspacing
+\setlength{\parindent}{1.25cm}
+\setlength{\parskip}{0pt}
+\setlength{\emergencystretch}{3em}
+
+\titleformat{\section}
+  {\normalfont\bfseries\normalsize}
+  {\thesection}{0.5em}{\MakeUppercase}
+\titlespacing*{\section}{0pt}{1.5\baselineskip}{1.5\baselineskip}
+\titleformat{\subsection}
+  {\normalfont\bfseries\normalsize}
+  {\thesubsection}{0.5em}{}
+\titlespacing*{\subsection}{0pt}{1.5\baselineskip}{1.5\baselineskip}
+
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[R]{\fontsize{10}{12}\selectfont\thepage}
+\renewcommand{\headrulewidth}{0pt}
+
+\begin{document}
+\pagenumbering{gobble}
+\hypersetup{pageanchor=false}
+
+% CAPA
+\begin{titlepage}
+    \begin{center}
+        \textbf{UNIVERSIDADE FEDERAL DE ALFENAS -- UNIFAL-MG}\\
+        \textbf{BACHARELADO EM CIÊNCIA DA COMPUTAÇÃO}
+
+        \vspace*{5cm}
+
+        \textbf{JEANN VICTOR BATISTA}
+
+        \vfill
+
+        \textbf{RESUMO E IMPLEMENTAÇÃO DO ARTIGO ``A NEW HUMAN-BASED METAHEURISTIC
+        OPTIMIZATION METHOD BASED ON MIMICKING COOKING TRAINING''}
+
+        \vfill
+
+        \textbf{ALFENAS -- MG}\\
+        \textbf{2026}
+    \end{center}
+\end{titlepage}
+
+% FOLHA DE ROSTO
+\begin{titlepage}
+    \begin{center}
+        \textbf{JEANN VICTOR BATISTA}
+
+        \vspace*{5cm}
+
+        \textbf{RESUMO E IMPLEMENTAÇÃO DO ARTIGO ``A NEW HUMAN-BASED METAHEURISTIC
+        OPTIMIZATION METHOD BASED ON MIMICKING COOKING TRAINING''}
+    \end{center}
+
+    \vspace*{3cm}
+
+    \hfill
+    \begin{minipage}{0.55\textwidth}
+        \singlespacing
+        Relatório apresentado à disciplina DCE770 -- Heurísticas e
+        Metaheurísticas, do curso de Bacharelado em Ciência da Computação da
+        Universidade Federal de Alfenas, como requisito das primeira e segunda etapas
+        do Trabalho Final.
+
+        \vspace{\baselineskip}
+
+        Professor: Prof. Dr. Iago Augusto de Carvalho.
+    \end{minipage}
+
+    \vfill
+
+    \begin{center}
+        \textbf{ALFENAS -- MG}\\
+        \textbf{2026}
+    \end{center}
+\end{titlepage}
+
+% SUMÁRIO
+\tableofcontents
+\clearpage
+
+% A capa não é contada; folha de rosto e sumário são contados, mas não numerados.
+\hypersetup{pageanchor=true}
+\pagenumbering{arabic}
+\setcounter{page}{3}
+
+\section{Identificação e contextualização do artigo}
+
+O artigo \textit{A new human-based metaheuristic optimization method based on
+mimicking cooking training}, de Eva Trojovská e Mohammad Dehghani, foi
+publicado em 2022 no periódico de acesso aberto \textit{Scientific Reports}.
+O trabalho apresenta o \textit{Chef-Based Optimization Algorithm} (CBOA), uma
+meta-heurística populacional inspirada no processo de formação de cozinheiros
+em cursos de culinária. O CBOA integra, portanto, a categoria das
+meta-heurísticas baseadas em atividades humanas, ao lado de métodos como o
+TLBO e o WSO. Sua finalidade é resolver problemas de otimização nos quais
+métodos determinísticos podem ser inadequados em razão de não linearidade,
+não convexidade, alta dimensionalidade, descontinuidade ou grande número de
+ótimos locais (Trojovská; Dehghani, 2022).
+
+\section{Problema estudado e motivações}
+
+O problema geral considerado é encontrar, em um espaço de busca limitado, os
+valores das variáveis que minimizam uma função objetivo. Em aplicações reais,
+enumerar todas as soluções pode ser inviável e técnicas baseadas em gradientes
+nem sempre podem ser empregadas. As meta-heurísticas utilizam busca estocástica
+para produzir soluções próximas do ótimo global sem exigir derivadas. Contudo,
+nenhum algoritmo é superior em todas as classes de problemas, conforme o
+teorema \textit{No Free Lunch} (Wolpert; Macready, 1997). Essa ausência de um
+otimizador universal constitui a motivação apresentada pelos autores para
+desenvolver uma nova estratégia que equilibre exploração global e exploração
+intensiva das regiões promissoras.
+
+\section{Contribuições apresentadas}
+
+A contribuição central é a formulação matemática do CBOA, que associa cada
+solução candidata às habilidades de uma pessoa em treinamento culinário. A
+população é reordenada a cada iteração e dividida entre chefs instrutores, que
+correspondem aos indivíduos mais bem avaliados, e estudantes. Os autores
+formalizam duas estratégias para atualizar os instrutores e três estratégias
+para atualizar os estudantes. Também apresentam fluxograma, pseudocódigo,
+análise de complexidade, análise de sensibilidade e uma avaliação experimental
+contra doze meta-heurísticas conhecidas. Por fim, testam o método em quatro
+problemas de projeto de engenharia e disponibilizam publicamente sua
+implementação em MATLAB (Trojovská; Dehghani, 2022).
+
+\section{Meta-heurística proposta}
+
+Inicialmente, o CBOA gera aleatoriamente uma matriz com $N$ soluções, cada uma
+formada por $m$ variáveis dentro dos respectivos limites. Após calcular a
+função objetivo, as soluções são ordenadas: as $N_C$ melhores tornam-se chefs
+instrutores e as demais tornam-se estudantes. O melhor indivíduo da população
+é denominado melhor chef.
+
+Na primeira fase, cada instrutor tenta melhorar sua solução de duas maneiras.
+Na estratégia de exploração, ele se desloca em função da posição do melhor
+chef, com perturbações aleatórias. Na estratégia de aproveitamento, realiza uma
+busca local ao redor da própria posição. Os limites dessa vizinhança diminuem
+com o número da iteração, produzindo passos progressivamente menores. Uma nova
+posição somente substitui a anterior se melhorar o valor da função objetivo.
+
+Concluída a atualização dos instrutores, o processo avança para a segunda
+fase, dedicada aos estudantes, que escolhem aleatoriamente um instrutor e
+atualizam sua posição seguindo três estratégias. Primeiro, aproxima todas as
+suas variáveis das habilidades do instrutor selecionado. Depois, copia apenas
+uma variável, interpretada como o aprendizado integral de uma habilidade. Por
+fim, realiza uma pequena busca local em uma coordenada escolhida
+aleatoriamente. Também nesse grupo prevalece uma regra gulosa: apenas
+mudanças que melhoram a solução são aceitas. Ao final da iteração, toda a
+população é novamente classificada e os papéis de instrutor e estudante podem
+mudar. O processo é repetido por um número fixo de iterações. A complexidade
+total do algoritmo depende do tamanho da população, do número de instrutores
+e do número de iterações, sendo apresentada pelos autores em notação O grande
+(Trojovská; Dehghani, 2022).
+
+\section{Resultados obtidos}
+
+O estudo empregou 23 funções clássicas: sete unimodais para avaliar
+aproveitamento, seis multimodais de alta dimensão para avaliar exploração e dez
+multimodais de dimensão fixa para avaliar o equilíbrio entre ambas. O CBOA e
+os concorrentes foram executados vinte vezes, com mil iterações por execução.
+Os indicadores foram média, melhor valor, desvio-padrão, mediana, tempo de
+execução e posição no ranking. As comparações incluíram GA, PSO, GSA, TLBO,
+GWO, MVO, WOA, TSA, MPA, HBA, DE e CMA.
+
+Nos testes unimodais, o CBOA alcançou o ótimo global em cinco das sete funções
+e obteve a primeira colocação geral. Nas funções multimodais de alta dimensão,
+atingiu exatamente o ótimo em F9 e F11 e voltou a apresentar o melhor ranking
+geral. Nas funções multimodais de dimensão fixa, também ficou em primeiro
+lugar pela média das posições. O teste de soma de postos de Wilcoxon, com nível
+de significância de 5\%, produziu valores de $p$ inferiores a 0,05 contra os
+doze concorrentes, resultado interpretado pelos autores como superioridade
+estatisticamente significativa (Wilcoxon, 1945; Trojovská; Dehghani, 2022).
+
+O algoritmo também foi avaliado nas 29 funções da competição CEC 2017 (Awad et
+al., 2016), obtendo a primeira colocação pelo ranking médio. Na análise de
+sensibilidade, populações de 20, 30, 50 e 100 indivíduos produziram resultados
+semelhantes em muitas funções, enquanto o aumento de 200 para mil iterações
+geralmente melhorou as soluções. Nas aplicações reais --- projeto de vaso de
+pressão, redutor de velocidade, viga soldada e mola de tração/compressão --- o
+CBOA recebeu a primeira posição entre os algoritmos comparados nos quatro
+casos.
+
+\section{Conclusões}
+
+Os autores concluem que a combinação das cinco estratégias permite ao CBOA
+equilibrar a exploração de novas regiões com o refinamento local das soluções.
+Os experimentos indicam desempenho competitivo em funções com características
+distintas e em problemas restritos de engenharia. Entretanto, por ser um
+método estocástico, o CBOA não garante o ótimo global e pode falhar em classes
+de problemas não contempladas nos testes. Como trabalhos futuros, o artigo
+sugere desenvolver versões binária e multiobjetivo e aplicar o algoritmo em
+outros domínios. Assim, a principal conclusão é que o CBOA constitui uma
+alternativa geral e relativamente simples para otimização contínua, embora sua
+eficácia deva ser verificada experimentalmente para cada nova aplicação
+(Trojovská; Dehghani, 2022).
+
+\section{Implementação e resultados experimentais}
+
+Esta seção corresponde à segunda etapa do trabalho: o CBOA foi implementado,
+executado nas 23 funções clássicas F1--F23 e seus resultados foram comparados
+com os publicados nas Tabelas 5, 6 e 7 do artigo original.
+
+\subsection{Ambiente e decisões de implementação}
+
+A implementação foi escrita em Python 3.14.4 com a biblioteca NumPy 2.5.4
+(Harris et al., 2020) e executada no sistema Ubuntu 26.04.1 LTS (núcleo Linux
+7.0), em um computador com processador Intel Core i5-12450HX (8 núcleos e 12
+\textit{threads}) e aproximadamente 15~GB de memória. O código fica na pasta
+\texttt{src/} e é composto por cinco arquivos. Três deles produzem os
+resultados: \texttt{cboa.py}, com o algoritmo; \texttt{benchmarks.py}, com as
+23 funções, seus limites e dimensões (equivalente ao \texttt{fun\_info.m} dos
+autores); e \texttt{experiments.py}, que executa os experimentos e grava os
+resultados em \texttt{resultados/} (equivalente ampliado do \texttt{main.m}).
+Os outros dois são ferramentas de apoio: \texttt{verifica\_porte.py}, que
+verifica a fidelidade da implementação ao código dos autores, e
+\texttt{gera\_comparacao.py}, que classifica os resultados em relação ao
+artigo e gera as tabelas desta seção. Como no artigo, cada função foi
+executada 20 vezes, com $T = 1000$ iterações. O artigo não informa o tamanho
+da população usado pelo CBOA nesses experimentos; adotou-se $N = 30$, valor
+definido no programa \texttt{main.m} dos autores. Cada execução recebe uma semente própria, derivada da semente-mestra
+42 por meio de \texttt{numpy.random.SeedSequence}; uma replicação completa foi
+feita com a semente-mestra 123.
+
+A referência adotada foi o código MATLAB disponibilizado pelos autores
+(\texttt{CBOA.m} e \texttt{fun\_info.m}), pois o texto do artigo deixa
+detalhes em aberto. Três decisões decorrem disso. Primeira: o artigo não
+define $N_C$, e o código usa
+$N_C = \max\{1, \mathrm{round}(0{,}2\,N\,(1 - t/T))\}$; essa fórmula foi
+reproduzida com arredondamento ``meia unidade para longe do zero''
+(\texttt{floor(x + 0.5)}), porque o \texttt{np.round} do NumPy arredonda para
+o par mais próximo e daria $N_C = 4$, em vez de 5, na iteração 250. Segunda: o
+artigo diz que $I$ é sorteado do conjunto $\{1,2\}$, mas o código usa
+$I = 1 + \mathrm{rand}$, contínuo em $[1,2)$; seguiu-se o código. Terceira: o
+fator $r$ é um vetor com uma componente por dimensão na Eq.~(6) e um escalar
+nas Eqs.~(10) e (12), como no código. A Tabela~\ref{tab:mapa} relaciona as
+equações do artigo ao código Python.
+
+\begin{table}[htbp]
+\caption{Correspondência entre equações do artigo e o código de \texttt{cboa.py}}
+\label{tab:mapa}
+\centering
+\small
+\begin{tabular}{@{}ll@{}}
+\toprule
+Equação & Trecho em \texttt{cboa.py} \\
+\midrule
+(2) inicialização & \texttt{X = lb + rng.random((N, dim)) * (ub - lb)} \\
+(4)--(5) ordenação & \texttt{order = np.argsort(fit, kind="stable")} \\
+(6) chef, estratégia 1 & \texttt{try\_update(i, X[i] + rng.random(dim) * (bc - I * X[i]))} \\
+(8)--(9) limites locais & \texttt{lo, hi = lb / t, ub / t} \\
+(10) chef, estratégia 2 & \texttt{try\_update(i, X[i] + lo + rng.random() * (hi - lo))} \\
+(12) estudante, estratégia 1 & \texttt{try\_update(i, X[i] + rng.random() * (ci - I * X[i]))} \\
+(14) estudante, estratégia 2 & \texttt{c[k] = ci[k]} (uma coordenada sorteada) \\
+(16) estudante, estratégia 3 & \texttt{c[k] = c[k] + lo[k] + rng.random() * (hi[k] - lo[k])} \\
+(7), (11), (13), (15), (17) & \texttt{try\_update}: \texttt{np.clip} nos limites e aceite se \texttt{f < fit[i]} \\
+\bottomrule
+\end{tabular}
+
+\vspace{0.3em}
+{\footnotesize Fonte: elaborado pelo autor.}
+\end{table}
+
+Para validar o código, as funções foram avaliadas em seus ótimos globais
+conhecidos, e todas reproduziram os valores da literatura (por exemplo,
+$F14(-32,-32) = 0{,}998004$ e $F17(\pi;\,2{,}275) = 0{,}397887$). Dois
+detalhes do código oficial foram reproduzidos deliberadamente: o melhor valor
+global é atualizado no início de cada iteração, e não no fim; e a Eq.~(16) é
+calculada na mesma ordem de operações do MATLAB, $(x + lb^{local}) +
+r\,(ub^{local} - lb^{local})$, o que preserva os mesmos resultados em ponto
+flutuante.
+
+A fidelidade ao código dos autores foi verificada pelo script
+\texttt{verifica\_porte.py}. Ele contém uma tradução linha a linha de
+\texttt{CBOA.m} para Python e executa essa tradução e \texttt{cboa.py} com a
+mesma sequência de números aleatórios. Nas 23 funções, a curva de
+convergência, o melhor valor e a melhor solução coincidiram bit a bit ao longo
+das 1000 iterações (arquivo \texttt{resultados/verifica\_porte.log}). Por isso,
+não foi necessário executar o \texttt{main.m} em MATLAB: os resultados do
+artigo já servem de referência para a comparação, e uma nova execução do código
+original não alteraria os valores obtidos com Python.
+
+\subsection{Instruções de execução}
+
+O código depende apenas do Python 3 e do NumPy, instalado com
+\texttt{pip install -r requirements.txt}. A partir da raiz do projeto, o
+experimento completo (23 funções, 20 execuções, $N = 30$, $T = 1000$, semente
+42) é executado por \texttt{python src/experiments.py}, e a replicação, por
+\texttt{python src/experiments.py -{}-seed 123}. Um subconjunto pode ser
+executado, por exemplo, com
+\texttt{python src/experiments.py -{}-funcs F1 F9 -{}-runs 5 -{}-iters 200}.
+As demais opções são \texttt{-{}-pop}, \texttt{-{}-workers} (número de
+processos em paralelo; o padrão é 1) e \texttt{-{}-outdir} (pasta de saída). Cada semente
+grava, em \texttt{resultados/seed<N>/}, os arquivos \texttt{resultados.csv}
+(estatísticas por função) e \texttt{execucoes.csv} (valor final de cada
+execução). O comando
+\texttt{python src/verifica\_porte.py} repete a verificação de equivalência,
+e \texttt{python src/gera\_comparacao.py} gera as tabelas desta seção em
+\texttt{resultados/tabelas/}. As instruções completas estão no arquivo
+\texttt{README.md} do projeto. As
+``instâncias'' são as próprias funções F1--F23, definidas em
+\texttt{src/benchmarks.py}.
+
+\subsection{Resultados obtidos}
+
+A Tabela~\ref{tab:res} apresenta os indicadores das 20 execuções de cada
+função com a semente-mestra 42: média, melhor valor, desvio-padrão amostral,
+mediana e tempo médio de execução (ET) por execução. O ET foi medido com um
+único processo, para evitar a disputa de núcleos entre execuções paralelas. A
+Tabela~\ref{tab:cmp} coloca esses valores ao lado dos publicados no artigo e
+apresenta a classificação de cada função.
+
+\begin{table}[htbp]
+\caption{Resultados da implementação em Python (20 execuções, $N = 30$, $T = 1000$, semente 42)}
+\label{tab:res}
+\centering
+\small
+\begin{tabular}{@{}lrrrrr@{}}
+\toprule
+Função & Média & Melhor & Desvio-padrão & Mediana & ET (s) \\
+\midrule
+% gerado por src/gera_comparacao.py (resultados/tabelas/tabela_resultados.tex)
+F1 & 0 & 0 & 0 & 0 & $0{,}434$ \\
+F2 & 0 & 0 & 0 & 0 & $0{,}534$ \\
+F3 & 0 & 0 & 0 & 0 & $0{,}515$ \\
+F4 & 0 & 0 & 0 & 0 & $0{,}409$ \\
+F5 & $2{,}04\times10^{-4}$ & $9{,}30\times10^{-5}$ & $1{,}10\times10^{-4}$ & $1{,}83\times10^{-4}$ & $0{,}612$ \\
+F6 & 0 & 0 & 0 & 0 & $0{,}461$ \\
+F7 & $3{,}29\times10^{-5}$ & $2{,}54\times10^{-6}$ & $2{,}42\times10^{-5}$ & $2{,}26\times10^{-5}$ & $0{,}561$ \\
+F8 & $-11429{,}4$ & $-12332{,}6$ & $574$ & $-11325{,}9$ & $0{,}512$ \\
+F9 & 0 & 0 & 0 & 0 & $0{,}559$ \\
+F10 & $1{,}15\times10^{-15}$ & $4{,}44\times10^{-16}$ & $1{,}46\times10^{-15}$ & $4{,}44\times10^{-16}$ & $0{,}619$ \\
+F11 & 0 & 0 & 0 & 0 & $0{,}637$ \\
+F12 & $2{,}11\times10^{-9}$ & $4{,}45\times10^{-10}$ & $1{,}62\times10^{-9}$ & $1{,}62\times10^{-9}$ & $1{,}6$ \\
+F13 & $2{,}75\times10^{-8}$ & $5{,}52\times10^{-9}$ & $1{,}78\times10^{-8}$ & $2{,}04\times10^{-8}$ & $1{,}37$ \\
+F14 & $1{,}64196$ & $0{,}998004$ & $1{,}17$ & $0{,}998004$ & $0{,}767$ \\
+F15 & $3{,}57\times10^{-4}$ & $3{,}07\times10^{-4}$ & $5{,}90\times10^{-5}$ & $3{,}27\times10^{-4}$ & $0{,}692$ \\
+F16 & $-1{,}03163$ & $-1{,}03163$ & $1{,}96\times10^{-11}$ & $-1{,}03163$ & $0{,}351$ \\
+F17 & $0{,}397887$ & $0{,}397887$ & $2{,}41\times10^{-7}$ & $0{,}397887$ & $0{,}353$ \\
+F18 & $3$ & $3$ & $8{,}55\times10^{-11}$ & $3$ & $0{,}413$ \\
+F19 & $-3{,}86246$ & $-3{,}86278$ & $8{,}54\times10^{-4}$ & $-3{,}86278$ & $0{,}682$ \\
+F20 & $-3{,}30992$ & $-3{,}322$ & $0{,}0371$ & $-3{,}322$ & $0{,}665$ \\
+F21 & $-10{,}1532$ & $-10{,}1532$ & $6{,}82\times10^{-7}$ & $-10{,}1532$ & $0{,}654$ \\
+F22 & $-10{,}4029$ & $-10{,}4029$ & $4{,}87\times10^{-7}$ & $-10{,}4029$ & $0{,}657$ \\
+F23 & $-10{,}5364$ & $-10{,}5364$ & $3{,}63\times10^{-7}$ & $-10{,}5364$ & $0{,}682$ \\
+\bottomrule
+\end{tabular}
+
+\vspace{0.3em}
+{\footnotesize Fonte: elaborado pelo autor.}
+\end{table}
+
+A classificação usa um critério em duas etapas, aplicado à média. A função é
+considerada equivalente ao artigo quando as médias coincidem na precisão
+publicada (seis algarismos significativos) ou diferem menos de $10^{-12}$
+(nível do erro de ponto flutuante). Nos demais casos, calcula-se a estatística
+de Welch $z = (m - p)/\sqrt{s_m^2/20 + s_p^2/20}$, em que $m$ e $s_m$ são a
+média e o desvio desta implementação, e $p$ e $s_p$, os do artigo. Se
+$|z| < 2$, o resultado é equivalente; se $z \le -2$, melhor; se $z \ge 2$, pior
+(o problema é de minimização). Nos casos resolvidos pela primeira etapa,
+registra-se $z = 0$.
+
+\begin{table}[htbp]
+\caption{Comparação com os resultados do CBOA publicados nas Tabelas 5, 6 e 7 do artigo}
+\label{tab:cmp}
+\centering
+\footnotesize
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}lrrrrrrl@{}}
+\toprule
+Função & Média & Média & Mediana & ET (s) & ET (s) & $z$ & Classificação \\
+       & Python & artigo & artigo & Python & artigo & & \\
+\midrule
+% gerado por src/gera_comparacao.py (resultados/tabelas/tabela_comparacao.tex)
+F1 & 0 & 0 & 0 & $0{,}434$ & $2{,}17$ & $+0{,}00$ & equivalente \\
+F2 & 0 & 0 & 0 & $0{,}534$ & $2{,}22$ & $+0{,}00$ & equivalente \\
+F3 & 0 & 0 & 0 & $0{,}515$ & $6{,}62$ & $+0{,}00$ & equivalente \\
+F4 & 0 & 0 & 0 & $0{,}409$ & $2{,}13$ & $+0{,}00$ & equivalente \\
+F5 & $2{,}04\times10^{-4}$ & $3{,}06\times10^{-4}$ & $2{,}32\times10^{-4}$ & $0{,}612$ & $2{,}91$ & $-1{,}79$ & equivalente \\
+F6 & 0 & 0 & 0 & $0{,}461$ & $2{,}21$ & $+0{,}00$ & equivalente \\
+F7 & $3{,}29\times10^{-5}$ & $4{,}26\times10^{-5}$ & $3{,}84\times10^{-5}$ & $0{,}561$ & $4{,}44$ & $-1{,}28$ & equivalente \\
+F8 & $-11429{,}4$ & $-11416{,}7$ & $-11572{,}6$ & $0{,}512$ & $3{,}32$ & $-0{,}07$ & equivalente \\
+F9 & 0 & 0 & 0 & $0{,}559$ & $2{,}54$ & $+0{,}00$ & equivalente \\
+F10 & $1{,}15\times10^{-15}$ & $8{,}88\times10^{-16}$ & $8{,}88\times10^{-16}$ & $0{,}619$ & $2{,}49$ & $+0{,}00$ & equivalente \\
+F11 & 0 & 0 & 0 & $0{,}637$ & $3{,}26$ & $+0{,}00$ & equivalente \\
+F12 & $2{,}11\times10^{-9}$ & $1{,}96\times10^{-9}$ & $1{,}73\times10^{-9}$ & $1{,}6$ & $9{,}72$ & $+0{,}34$ & equivalente \\
+F13 & $2{,}75\times10^{-8}$ & $5{,}05\times10^{-8}$ & $2{,}26\times10^{-8}$ & $1{,}37$ & $9{,}25$ & $-1{,}33$ & equivalente \\
+F14 & $1{,}64196$ & $0{,}998004$ & $0{,}998004$ & $0{,}767$ & $8{,}26$ & $+2{,}47$ & pior \\
+F15 & $3{,}57\times10^{-4}$ & $3{,}44\times10^{-4}$ & $3{,}20\times10^{-4}$ & $0{,}692$ & $1{,}02$ & $+1{,}01$ & equivalente \\
+F16 & $-1{,}03163$ & $-1{,}03163$ & $-1{,}03163$ & $0{,}351$ & $1{,}34$ & $+0{,}00$ & equivalente \\
+F17 & $0{,}397887$ & $0{,}397887$ & $0{,}397887$ & $0{,}353$ & $2{,}02$ & $+0{,}00$ & equivalente \\
+F18 & $3$ & $3$ & $3$ & $0{,}413$ & $2{,}65$ & $+0{,}00$ & equivalente \\
+F19 & $-3{,}86246$ & $-3{,}86278$ & $-3{,}86278$ & $0{,}682$ & $3{,}15$ & $+1{,}69$ & equivalente \\
+F20 & $-3{,}30992$ & $-3{,}322$ & $-3{,}32199$ & $0{,}665$ & $2{,}55$ & $+1{,}45$ & equivalente \\
+F21 & $-10{,}1532$ & $-10{,}1532$ & $-10{,}1532$ & $0{,}654$ & $2{,}15$ & $+0{,}00$ & equivalente \\
+F22 & $-10{,}4029$ & $-10{,}4029$ & $-10{,}4029$ & $0{,}657$ & $2{,}17$ & $+0{,}00$ & equivalente \\
+F23 & $-10{,}5364$ & $-10{,}5364$ & $-10{,}5364$ & $0{,}682$ & $2{,}31$ & $+0{,}00$ & equivalente \\
+\bottomrule
+\end{tabular}
+
+\vspace{0.3em}
+{\footnotesize Fonte: elaborado pelo autor, com dados de Trojovská e Dehghani (2022).}
+\end{table}
+
+\subsection{Análise comparativa}
+
+Os resultados foram equivalentes aos do artigo em 22 das 23 funções. Nenhuma
+função foi melhor, e uma foi pior (F14). A classificação foi a mesma na
+replicação com a semente-mestra 123. Em 14 funções (F1--F4, F6, F9--F11,
+F16--F18 e F21--F23), as médias coincidem com as publicadas na precisão do
+artigo. Nas funções F1--F4, F6, F9 e F11, as 20 execuções atingiram o valor 0
+exato. Em F5, F7 e F13, a média desta implementação foi menor que a do artigo
+nas duas sementes. Em F5, por exemplo, obteve-se $2{,}04\times10^{-4}$ com a
+semente 42 e $2{,}20\times10^{-4}$ com a semente 123, contra
+$3{,}06\times10^{-4}$ no artigo. Essas diferenças, porém, não são
+estatisticamente significativas ($z = -1{,}79$, $-1{,}28$ e $-1{,}33$) e foram
+classificadas como equivalentes. Em F8, a diferença de 12,7 entre as médias é
+pequena diante de um desvio-padrão próximo de 600 ($z = -0{,}07$), e o melhor
+valor ($-12\,332{,}6$) é o mesmo do artigo. Como F8 é determinística, a
+diferença é atribuída à variabilidade amostral de 20 execuções. Em F10, as duas
+médias estão no nível do épsilon de máquina: o próprio valor
+$F10(\mathbf{0})$ é $4{,}44\times10^{-16}$ em aritmética IEEE 754. Nenhuma
+função apresentou diferença maior que uma ordem de grandeza, inclusive F12,
+F13 e F15, o que afasta a hipótese de erro grosseiro na implementação.
+
+A única diferença significativa ocorreu em F14 ($z = +2{,}47$). O melhor valor
+e a mediana (0,998004) coincidem com o artigo, mas apenas 12 das 20 execuções
+atingiram o ótimo global (a menos de 0,01) nas duas sementes. As demais terminaram em ótimos
+locais (1,992, 2,982 e 5,929), enquanto o artigo informa 20 acertos em 20.
+Essa diferença não pode ser atribuída a erro de implementação, porque o código
+é idêntico bit a bit à tradução linha a linha de \texttt{CBOA.m}. Também não pode ser
+atribuída à troca do gerador aleatório: com uma taxa de acerto próxima de 60\%,
+a probabilidade de 20 acertos em 20 seria de aproximadamente
+$0{,}6^{20} \approx 4\times10^{-5}$. As explicações possíveis, que não puderam
+ser testadas sem MATLAB, são: os resultados publicados terem sido obtidos com
+uma versão do código diferente da divulgada; ou haver imprecisão nas tabelas do
+artigo. A segunda hipótese é reforçada por inconsistências internas nessas
+tabelas. Em F15, por exemplo, o artigo informa média 0,000344, melhor valor
+0,000308 e desvio-padrão $6{,}05\times10^{-16}$, combinação impossível, pois a
+média só difere do melhor valor se houver dispersão. Por isso, os desvios
+publicados para F14--F23 não foram tratados como medida confiável de
+dispersão. Em F19 e F20, as médias também ficaram ligeiramente acima das do
+artigo, porque algumas execuções terminaram perto, mas não exatamente no ótimo
+(F19) ou em um ótimo local ($\approx -3{,}20$ em 2 das 20 execuções de F20).
+Essas diferenças não foram significativas ($z = 1{,}69$ e $1{,}45$), e as
+medianas coincidem com as publicadas.
+
+Quanto ao tempo de execução, o ET médio desta implementação foi de 0,64~s por
+execução (de 0,35~s em F16 a 1,60~s em F12), contra valores entre 1,02~s e
+9,72~s no artigo. Esse resultado contraria a expectativa de que Python seria
+mais lento que MATLAB, mas não permite concluir nada sobre eficiência: o artigo
+não informa o equipamento usado, e o ET depende da máquina e da carga. A
+replicação com a semente 123, por exemplo, foi executada com 12 processos
+simultâneos, e seu ET médio subiu para 4,15~s por causa da disputa entre os
+processos.
+
+A comparação tem as seguintes limitações. Não foram reproduzidos os
+experimentos com as funções da CEC 2017, os quatro problemas de engenharia, a
+análise de sensibilidade nem o teste de Wilcoxon. O ET não é comparável entre
+os dois ambientes. Também não se executou o código MATLAB oficial, o que
+permitiria verificar se ele próprio reproduz os valores publicados,
+especialmente em F14. O número de execuções (20) é o mesmo do artigo,
+mas as sementes e o gerador de números aleatórios são diferentes (PCG64 no
+NumPy, em vez do Mersenne Twister do MATLAB), de modo que a comparação é
+necessariamente estatística, e não execução a execução.
+
+\subsection{Conclusão da etapa 2}
+
+Os resultados desta implementação são similares aos do artigo. Em 22 das 23
+funções benchmark, a média não difere significativamente da publicada
+($|z| < 2$), e em 14 delas coincide na precisão de seis algarismos. A exceção
+é F14, em que a média é pior porque 8 das 20 execuções terminam em ótimos
+locais, embora o melhor valor e a mediana sejam iguais aos do artigo. A
+fidelidade ao algoritmo original foi verificada por comparação bit a bit com
+uma tradução linha a linha do código dos autores. Os resultados também se mantiveram
+na replicação com outra semente. Assim, os experimentos confirmam o desempenho
+do CBOA relatado pelos autores nas funções F1--F23, com a ressalva de que a taxa
+de sucesso em F14 é menor que a publicada.
+
+\clearpage
+\section*{REFERÊNCIAS}
+\addcontentsline{toc}{section}{REFERÊNCIAS}
+
+\begin{singlespace}
+\noindent AWAD, N. H.; ALI, M. Z.; LIANG, J. J.; QU, B. Y.; SUGANTHAN, P. N.
+\textbf{Evaluation criteria for the CEC 2017 special session and competition on
+single objective real-parameter numerical optimization}. Daegu: Kyungpook
+National University, 2016.
+
+\vspace{\baselineskip}
+
+\noindent HARRIS, Charles R. \textit{et al}. Array programming with NumPy.
+\textbf{Nature}, [s. l.], v. 585, p. 357--362, 2020. DOI:
+\href{https://doi.org/10.1038/s41586-020-2649-2}{10.1038/s41586-020-2649-2}.
+
+\vspace{\baselineskip}
+
+\noindent TROJOVSKÁ, Eva; DEHGHANI, Mohammad. A new human-based metaheuristic
+optimization method based on mimicking cooking training. \textbf{Scientific
+Reports}, [s. l.], v. 12, art. 14861, 2022. DOI:
+\href{https://doi.org/10.1038/s41598-022-19313-2}{10.1038/s41598-022-19313-2}.
+
+\vspace{\baselineskip}
+
+\noindent WILCOXON, Frank. Individual comparisons by ranking methods.
+\textbf{Biometrics Bulletin}, [s. l.], v. 1, n. 6, p. 80--83, 1945.
+
+\vspace{\baselineskip}
+
+\noindent WOLPERT, David H.; MACREADY, William G. No free lunch theorems for
+optimization. \textbf{IEEE Transactions on Evolutionary Computation}, [s. l.],
+v. 1, n. 1, p. 67--82, 1997.
+\end{singlespace}
+
+\end{document}

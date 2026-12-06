@@ -1,0 +1,90 @@
+% Tema que reproduz o estilo dos slides da disciplina DCE770 (base: Metropolis).
+% Cores medidas nos PDFs das aulas: cinza-escuro #3D3D46, azul #007AFF, cinza-claro #E9E9E9.
+\ProvidesPackage{beamerthemeunifal}
+
+\usetheme[progressbar=frametitle, block=fill, numbering=counter, sectionpage=none]{metropolis}
+\metroset{titleformat frame=allcaps, titleformat section=allcaps}
+\RequirePackage{tikz}
+\usetikzlibrary{positioning, arrows.meta, shapes.geometric}
+
+% ---------------------------------------------------------------- cores
+\definecolor{unifalEscuro}{HTML}{3D3D46}
+\definecolor{unifalAzul}{HTML}{007AFF}
+\definecolor{unifalClaro}{HTML}{E9E9E9}
+\definecolor{unifalVermelho}{HTML}{E0245E}
+\definecolor{unifalCinza}{HTML}{9E9EA2}
+
+\setbeamercolor{normal text}{fg=unifalEscuro, bg=white}
+\setbeamercolor{alerted text}{fg=unifalAzul}
+\setbeamercolor{frametitle}{fg=white, bg=unifalEscuro}
+\setbeamercolor{progress bar}{fg=unifalAzul, bg=unifalClaro}
+\setbeamercolor{progress bar in head/foot}{fg=unifalAzul, bg=unifalClaro}
+\setbeamercolor{block title}{fg=white, bg=unifalAzul}
+\setbeamercolor{block body}{fg=unifalEscuro, bg=unifalClaro}
+\setbeamercolor{block title alerted}{fg=white, bg=unifalVermelho}
+\setbeamercolor{block body alerted}{fg=unifalEscuro, bg=unifalClaro}
+\setbeamercolor{block title example}{fg=white, bg=unifalEscuro}
+\setbeamercolor{block body example}{fg=unifalEscuro, bg=unifalClaro}
+\setbeamercolor{background canvas}{bg=white}
+\setbeamercolor{page number in head/foot}{fg=unifalEscuro}
+\setbeamerfont{block title}{size=\normalsize, series=\bfseries}
+
+% ---------------------------------------------------------------- marcadores (circulo azul vazado)
+\newcommand{\unifalbullet}{\raisebox{0.15ex}{\tikz\draw[unifalAzul, line width=0.5pt] (0,0) circle (0.5ex);}}
+\setbeamertemplate{itemize item}{\unifalbullet}
+\setbeamertemplate{itemize subitem}{\raisebox{0.2ex}{\tikz\fill[unifalAzul] (0,0) circle (0.3ex);}}
+\setlength{\leftmargini}{1.6em}
+
+% ---------------------------------------------------------------- capa
+\setbeamertemplate{title page}{%
+  \begin{tikzpicture}[remember picture, overlay]
+    % barra fina no topo (como nas aulas)
+    \fill[unifalClaro] (current page.north west) rectangle ([yshift=-0.6mm]current page.north east);
+    \fill[unifalAzul] (current page.north west) rectangle ([xshift=4mm, yshift=-0.6mm]current page.north west);
+    % logo cortado no canto inferior direito
+    \node[anchor=south east, inner sep=0pt] at ([xshift=4mm, yshift=-3mm]current page.south east)
+      {\includegraphics[width=0.46\paperwidth]{figuras/logo_unifal.png}};
+  \end{tikzpicture}%
+  \vspace*{1.2cm}
+  \begin{minipage}{0.78\textwidth}
+    \raggedright\hyphenpenalty=10000\exhyphenpenalty=10000
+    {\usebeamerfont{title}\usebeamercolor[fg]{title}\fontsize{17}{20}\selectfont\MakeUppercase{\inserttitle}\par}
+    \vspace{0.15cm}
+    {\usebeamerfont{subtitle}\usebeamercolor[fg]{subtitle}\insertsubtitle\par}
+    \vspace{0.35cm}
+    {\scriptsize\insertdate\par}
+  \end{minipage}
+  \vfill
+  {\ttfamily\small\insertauthor\par}
+  \vspace{0.15cm}
+  {\ttfamily\tiny\insertinstitute\par}
+  \vspace*{0.3cm}
+}
+
+% ---------------------------------------------------------------- pagina de secao (fundo escuro)
+\AtBeginSection{%
+  {\setbeamercolor{background canvas}{bg=unifalEscuro}
+   \setbeamertemplate{footline}{}
+   \begin{frame}[plain, noframenumbering]
+     \centering\vfill
+     {\color{white}\large\MakeUppercase{\insertsectionhead}\par}
+     \vfill
+   \end{frame}}
+}
+
+% ---------------------------------------------------------------- rodape: so o numero, canto direito
+\setbeamertemplate{footline}{%
+  \hfill{\usebeamercolor[fg]{page number in head/foot}\tiny\insertframenumber}\hspace*{3mm}\vspace*{2mm}}
+
+% ---------------------------------------------------------------- caixa para conteudo ainda nao gerado
+\newcommand{\pendente}[2][0.6\textheight]{%
+  \begin{center}
+  \begin{tikzpicture}
+    \draw[unifalCinza, dashed, line width=0.8pt, rounded corners=2pt] (0,0) rectangle (0.9\textwidth, #1);
+    \node[text width=0.8\textwidth, align=center, text=unifalCinza] at (0.45\textwidth, #1/2)
+      {\hyphenpenalty=10000\small\textbf{A GERAR}\\[0.3em]#2};
+  \end{tikzpicture}
+  \end{center}}
+
+% fonte das figuras/tabelas, como nos slides de aula
+\newcommand{\fonte}[1]{{\par\vspace{0.2em}\raggedleft\tiny\color{unifalCinza}#1\par}}

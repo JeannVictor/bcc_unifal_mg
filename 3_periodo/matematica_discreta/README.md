@@ -1,22 +1,30 @@
 # Matemática Discreta
 
-Materiais acadêmicos de **Matemática Discreta**.
+> 3º período · 2025/1
 
-- **Período:** 3º período
-- **Semestre cursado:** 2025/1
-- **Situação do período:** concluído
-- **Arquivos catalogados:** 17
+A matemática "da computação": como escrever e verificar provas, e as estruturas discretas usadas em todo o curso (conjuntos, relações, funções e contagem). Indução finita, em particular, é a base para provar a correção de algoritmos recursivos.
 
-## Livro da disciplina
+## Conteúdos (pelas listas)
 
-- [livro_matematica_discreta.pdf](livro/livro_matematica_discreta.pdf)
+| Lista | Tema |
+|---|---|
+| 01 | Revisão de lógica proposicional |
+| 02 | Teoremas e técnicas de prova |
+| 03 | Conjuntos |
+| 04 | Revisão para a P1 |
+| 05 | Princípio da indução finita |
+| 06 | Relações |
+| 07 | Revisão para a P2 |
+| 08 | Funções |
+| 09 | Combinatória |
+| 10 | Revisão para a P3 |
 
 ## Organização
 
-| Categoria | Descrição | Arquivos |
-|---|---|---:|
-| [listas/](listas/) | Listas de exercícios, enunciados e resoluções. | 10 |
-| [livro/](livro/) | Livro autoral ou material editorial consolidado da disciplina. | 4 |
-| [resumos/](resumos/) | Resumos, revisões e transcrições do conteúdo. | 3 |
+| Pasta | Conteúdo |
+|---|---|
+| [listas/](listas/) | As dez listas acima. |
+| [resumos/](resumos/) | Resumos digitalizados agrupando o conteúdo das listas 1–4, 5–7 e 7–10 (um por prova). |
+| [livro/](livro/) | **Livro autoral de revisão** reescrito a partir das listas e anotações, com versões em PDF, Markdown e LaTeX. |
 
-[Voltar para 3º período](../README.md)
+[← 3º período](../README.md)

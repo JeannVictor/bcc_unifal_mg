@@ -1,4 +1,4 @@
-#include "ProjGameofTrones.h"
+#include "proj_gameof_trones.h"
 /*
 Algoritmo de busca em profundidade (DFS) para 
 visitar todos os vértices visinhosdo grafo.

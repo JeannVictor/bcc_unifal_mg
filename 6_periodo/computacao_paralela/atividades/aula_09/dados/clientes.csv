@@ -1,0 +1,24 @@
+cliente_id,nome,status,limite_pedido
+C001,Ana Souza,ativo,10000
+C002,Bruno Lima,ativo,10000
+C003,Carla Dias,ativo,5000
+C004,Daniel Rocha,ativo,3000
+C005,Elisa Prado,ativo,8000
+C006,Fábio Nunes,ativo,5000
+C007,Gabriela Melo,ativo,10000
+C008,Henrique Alves,ativo,8000
+C009,Isabela Costa,ativo,10000
+C010,João Pereira,ativo,8000
+C011,Karina Ramos,ativo,3000
+C012,Lucas Teixeira,ativo,5000
+C013,Marina Freitas,ativo,8000
+C014,Nelson Barros,ativo,10000
+C015,Olívia Cardoso,ativo,3000
+C016,Paulo Mendes,ativo,8000
+C017,Quésia Moraes,ativo,10000
+C018,Rafael Duarte,ativo,3000
+C019,Sofia Andrade,ativo,200
+C020,Tiago Campos,ativo,300
+C021,Úrsula Vieira,bloqueado,5000
+C022,Vitor Azevedo,bloqueado,5000
+C023,Wagner Pinto,bloqueado,5000

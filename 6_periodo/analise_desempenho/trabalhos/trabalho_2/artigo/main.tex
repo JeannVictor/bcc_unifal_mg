@@ -1,0 +1,438 @@
+% Trabalho 2 de Análise de Desempenho: fila M/M/c (abnTeX2, duas colunas)
+
+\documentclass[article,10pt,oneside,a4paper,twocolumn,english,brazil]{abntex2}
+
+\usepackage{lmodern}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{indentfirst}
+\usepackage{microtype}
+\usepackage{amsmath,amssymb}
+\usepackage{graphicx}
+\graphicspath{{imagem/}}
+\usepackage{booktabs}
+\usepackage{url}
+
+\setlrmarginsandblock{2cm}{2cm}{*}
+\setulmarginsandblock{2.5cm}{2cm}{*}
+\setlength{\columnsep}{0.7cm}
+\checkandfixthelayout
+\setlength{\parindent}{0.8cm}
+\setlength{\parskip}{0.1cm}
+\SingleSpacing
+
+\titulo{Simulação de uma fila M/M/c: o efeito de vários servidores com fila única}
+\autor{Jeann Victor Batista \and Thallysson Luis Teixeira Carvalho}
+\local{Alfenas -- MG}
+\data{2026}
+
+\makeatletter
+\hypersetup{pdftitle={\@title}, pdfauthor={\@author}, hidelinks}
+\makeatother
+
+% atalhos para as medidas
+\newcommand{\EN}{\mathrm{E}[N]}
+\newcommand{\EW}{\mathrm{E}[W]}
+\newcommand{\ENq}{\mathrm{E}[N_q]}
+
+\begin{document}
+\selectlanguage{brazil}
+\frenchspacing
+
+\twocolumn[
+\begin{center}
+  {\large\bfseries\MakeUppercase{\imprimirtitulo}\par}
+  \vspace{0.5cm}
+  {\normalsize Jeann Victor Batista\par}
+  {\normalsize Thallysson Luis Teixeira Carvalho\par}
+  {\small Universidade Federal de Alfenas -- UNIFAL-MG\par}
+  {\small Bacharelado em Ciência da Computação -- Análise de Desempenho\par}
+  {\small Professor: Flávio Barbieri Gonzaga\par}
+\end{center}
+\vspace{0.3cm}
+
+\begin{resumoumacoluna}
+Este trabalho estende o simulador de fila M/M/1 usado na disciplina para uma fila M/M/c, em que $c$ servidores atendem uma fila única, situação comum em servidores web que usam um conjunto de \textit{threads}. Foram simulados 28 cenários, combinando quatro ocupações por servidor ($\rho$ entre 0,50 e 0,99) com $c=2^x$ servidores, para $x$ de 0 a 6, com 1.000 repetições cada e descarte de um período de aquecimento. As médias de $\EN$ e $\EW$ foram comparadas com as fórmulas obtidas pelo processo de nascimento e morte. Até $\rho=0{,}95$, o erro relativo ficou abaixo de 0,13\% e, com $\rho=0{,}99$, abaixo de 1\%. Em 81 das 84 medidas, o valor teórico ficou dentro do intervalo de confiança de 95\% da média, próximo do esperado para esse nível de confiança. Sem o aquecimento, todos os erros com $\rho=0{,}99$ ficavam abaixo da teoria, chegando a quase 2\%. Mantida a mesma ocupação, a fila única reduziu bastante o tempo médio no sistema: com $\rho=0{,}90$, ele caiu de 10~s com um servidor para 1,05~s com 64, enquanto com filas separadas continuaria em 10~s.
+
+\vspace{\onelineskip}
+\noindent\textbf{Palavras-chave}: teoria de filas; simulação a eventos discretos; M/M/c; servidores web; análise de desempenho.
+\end{resumoumacoluna}
+\vspace{0.4cm}
+]
+
+\section{Introdução}
+
+Boa parte dos sistemas computacionais funciona como uma fila: pedidos chegam, esperam a sua vez e são atendidos por algum recurso. Isso vale para os processos que disputam a CPU, para os pacotes que passam por um roteador e para as requisições que chegam a um servidor web. Em todos esses casos, as perguntas de desempenho costumam ser as mesmas: quantos pedidos ficam acumulados em média, quanto tempo cada um demora para ser atendido e quanto tempo o recurso passa ocupado. A teoria de filas responde essas perguntas com fórmulas, e a simulação permite conferir essas fórmulas e estudar situações em que elas não estão disponíveis.
+
+Um exemplo concreto é o servidor web. Para atender muitos usuários ao mesmo tempo, ele normalmente mantém um conjunto (\textit{pool}) de \textit{threads}, e cada \textit{thread} cuida de uma requisição por vez. Quando todas estão ocupadas, as requisições novas esperam numa fila até que alguma \textit{thread} fique livre. O Apache Tomcat, servidor muito usado para aplicações Java, funciona assim: o seu conector HTTP usa por padrão até 200 \textit{threads} de processamento e, quando todas estão em uso, as novas conexões esperam numa fila (APACHE SOFTWARE FOUNDATION, 2026). A mesma ideia aparece em filas de mensagens com vários consumidores e em sistemas operacionais que distribuem os processos prontos entre vários núcleos.
+
+Esse tipo de sistema pode ser modelado como uma fila M/M/c, em que $c$ servidores idênticos atendem os clientes de uma única fila. Na disciplina, estudamos a fila M/M/1, com um servidor só, por meio do simulador \texttt{simulacao\_v3.c} e das fórmulas obtidas com cadeias de Markov. Neste trabalho, modificamos esse simulador para aceitar $c$ servidores e comparamos os resultados simulados com os valores teóricos do modelo.
+
+A pergunta que guiou os testes foi a seguinte: se a demanda cresce e o número de servidores cresce na mesma proporção, de modo que cada servidor continue igualmente ocupado, o que acontece com o tempo que cada cliente passa no sistema? Para responder, variamos o número de servidores em potências de dois, $c=2^x$ com $x$ de 0 a 6 (ou seja, de 1 a 64 servidores), em quatro níveis de ocupação, e repetimos cada cenário 1.000 vezes. Também comparamos o resultado com o caso em que cada servidor tem a sua própria fila.
+
+O texto está dividido assim: a Seção~\ref{sec:teoria} apresenta o modelo e as fórmulas usadas; a Seção~\ref{sec:simulador} mostra o que mudou no código; a Seção~\ref{sec:metodologia} descreve os testes; a Seção~\ref{sec:resultados} apresenta e discute os resultados; e a Seção~\ref{sec:conclusao} traz as considerações finais.
+
+\section{Fundamentação teórica}
+\label{sec:teoria}
+
+\subsection{O modelo M/M/c}
+
+Uma fila é descrita pela notação de Kendall, $A/S/c$, em que $A$ indica a distribuição dos intervalos entre chegadas, $S$ a distribuição dos tempos de atendimento e $c$ o número de servidores (TRIVEDI, 2001). A letra M indica a distribuição exponencial. Assim, numa fila M/M/c:
+
+\begin{itemize}
+  \item os intervalos entre chegadas são exponenciais, com média $1/\lambda$. A constante $\lambda$ é a \textbf{taxa de chegada}, ou seja, quantos clientes chegam por segundo, em média. Com intervalos exponenciais, o número de chegadas num intervalo de tempo segue uma distribuição de Poisson (MEYER, 1983);
+  \item o tempo de atendimento de cada cliente é exponencial, com média $1/\mu$. A constante $\mu$ é a \textbf{taxa de atendimento} de um servidor: quantos clientes ele consegue atender por segundo, se não parar;
+  \item há $c$ servidores idênticos e uma fila única, atendida por ordem de chegada. Um cliente que chega e encontra algum servidor livre é atendido na hora; se todos estiverem ocupados, ele entra na fila.
+\end{itemize}
+
+Juntos, os $c$ servidores atendem no máximo $c\mu$ clientes por segundo. A \textbf{ocupação} (ou utilização) de cada servidor, isto é, a fração do tempo em que ele fica trabalhando, é
+\begin{equation}
+  \rho = \frac{\lambda}{c\mu}.
+  \label{eq:rho}
+\end{equation}
+O sistema só é estável se $\rho<1$, ou seja, se chegam menos clientes do que os servidores juntos conseguem atender. Caso contrário, a fila cresce sem parar. Com $c=1$, essa fórmula volta a ser a ocupação $\lambda/\mu$ da fila M/M/1.
+
+As medidas de desempenho estudadas são as mesmas vistas para a fila M/M/1 (GONZAGA, 2026): a ocupação $\rho$; o número médio de clientes no sistema, $\EN$, contando os que esperam e os que estão sendo atendidos; e o tempo médio que cada cliente passa no sistema, $\EW$, desde a chegada até o fim do atendimento. Também aparece o número médio de clientes que estão só esperando na fila, $\ENq$.
+
+\subsection{Processo de nascimento e morte}
+\label{sec:nascimento}
+
+Uma cadeia de Markov é um modelo formado por estados e por transições entre eles, parecido com um autômato, em que cada transição acontece com uma certa probabilidade (GONZAGA, 2026). Num processo de nascimento e morte, o sistema só consegue ir para um estado vizinho: um passo para a frente (um ``nascimento'') ou um passo para trás (uma ``morte'').
+
+Uma fila funciona exatamente assim se o estado for o número de clientes no sistema, que no simulador é a variável \texttt{fila}. Cada chegada leva o sistema de $i$ para $i+1$ clientes, e cada fim de atendimento leva de $i$ para $i-1$. A Figura~\ref{fig:cadeia} mostra a cadeia de um servidor web com duas \textit{threads} ($c=2$). As setas de cima são as chegadas, que acontecem sempre com taxa $\lambda$, não importa quantas requisições já existam. As setas de baixo são as saídas, e elas dependem de quantas \textit{threads} estão trabalhando: com uma requisição, só uma \textit{thread} trabalha e a saída tem taxa $\mu$; com duas ou mais, as duas trabalham e a taxa passa a ser $2\mu$. A partir do estado 2, todas as \textit{threads} estão ocupadas e quem chega espera na fila. Com $c$ servidores a ideia é a mesma: a taxa de saída cresce ($\mu$, $2\mu$, \dots, $c\mu$) até todos os servidores estarem ocupados e depois para de crescer.
+
+\begin{figure*}[t]
+  \centering
+  \caption{Cadeia de nascimento e morte de um servidor web com duas \textit{threads} ($c=2$). O número em cada estado é a quantidade de requisições no sistema. Em azul, ainda há \textit{thread} livre; em laranja, as duas estão ocupadas.}
+  \label{fig:cadeia}
+  \includegraphics[width=0.78\textwidth]{cadeia_mmc.pdf}
+  \fonte{Elaboração própria.}
+\end{figure*}
+
+Na aula, as setas da cadeia têm probabilidades. Aqui usamos taxas (clientes por segundo), mas é a mesma coisa: olhando o sistema em passos bem curtos, de $\Delta t$ segundos, as probabilidades seriam $\lambda\Delta t$ e $\mu\Delta t$, e como as contas a seguir só usam a divisão de uma seta pela outra, o $\Delta t$ desaparece. Nessa versão em passos, cada estado também teria uma seta para ele mesmo, com a probabilidade de nada acontecer no passo (no estado 0, $1-\lambda\Delta t$). Essa seta não entra nas contas, por isso ela não aparece na Figura~\ref{fig:cadeia}.
+
+Depois de algum tempo, a cadeia entra em estado estacionário: a fração do tempo que o sistema passa em cada estado para de mudar e não depende mais de como ele começou (GONZAGA, 2026). Chamando de $v_i$ a fração do tempo com $i$ clientes, a conta se baseia numa ideia simples: o sistema só consegue passar de $i$ para $i+1$ de novo depois de ter voltado de $i+1$ para $i$, então, em equilíbrio, essas duas passagens acontecem com a mesma frequência. Se $\mu_{i+1}$ é a taxa da seta de volta que sai do estado $i+1$, isso dá
+\begin{equation}
+  v_i\,\lambda = v_{i+1}\,\mu_{i+1}
+  \quad\Longrightarrow\quad
+  v_{i+1}=v_i\,\frac{\lambda}{\mu_{i+1}}.
+  \label{eq:equilibrio}
+\end{equation}
+Ou seja, cada estado é o anterior multiplicado pela seta de ida e dividido pela seta de volta. É a fórmula de $v_i$ vista em aula, aplicada um passo de cada vez.
+
+\textbf{Exemplo.} Na cadeia da Figura~\ref{fig:cadeia}, com $\mu=1$ e $\lambda=1{,}8$ (ocupação $\rho=1{,}8/2=0{,}9$), temos
+\begin{align*}
+  v_1&=v_0\cdot\tfrac{1{,}8}{1}=1{,}8\,v_0,\\
+  v_2&=v_1\cdot\tfrac{1{,}8}{2}=1{,}62\,v_0,\\
+  v_3&=v_2\cdot\tfrac{1{,}8}{2}=1{,}62\cdot0{,}9\,v_0,
+\end{align*}
+e assim por diante: a partir do estado 2, cada estado é o anterior vezes $0{,}9$, que é justamente $\rho$. Como as frações de tempo somam 1, e $1+0{,}9+0{,}9^2+\dots=1/(1-0{,}9)=10$ (soma de uma progressão geométrica), temos
+\begin{align*}
+  v_0\,(1+1{,}8+1{,}62\cdot10)&=19\,v_0=1,\\
+  v_0&=\tfrac{1}{19}\approx0{,}053.
+\end{align*}
+Então o servidor fica vazio só 5,3\% do tempo, e as duas \textit{threads} ficam ocupadas ao mesmo tempo em cerca de 85\% do tempo (que é $1-v_0-v_1$).
+
+Para o número médio de requisições, é mais fácil separar quem espera de quem está sendo atendido. No estado 3 há uma requisição esperando, no estado 4 há duas, e assim por diante. Usando outra soma conhecida, $x+2x^2+3x^3+\dots=x/(1-x)^2$, a média de requisições esperando é
+\begin{align*}
+  \ENq&=1\,v_3+2\,v_4+3\,v_5+\dots\\
+      &=v_2\,(0{,}9+2\cdot0{,}9^2+\dots)\\
+      &=\tfrac{1{,}62}{19}\cdot\tfrac{0{,}9}{0{,}1^2}\approx7{,}674.
+\end{align*}
+Em atendimento há uma requisição no estado 1 e duas em todos os estados a partir do 2, o que dá em média $1\cdot v_1+2\,(1-v_0-v_1)=1{,}8$. Logo, $\EN=7{,}674+1{,}8=9{,}474$, que é o valor teórico da Tabela~\ref{tab:resultados} para $\rho=0{,}90$ e $c=2$.
+
+\textbf{Caso geral.} Com um servidor só, o raciocínio é o que já vimos na aula: todas as setas de volta valem $\mu$, então cada estado é o anterior vezes $\rho=\lambda/\mu$. Somando as frações de tempo, chega-se a $v_0=1-\rho$, que é a fila M/M/1.
+
+Com $c$ servidores, a história é parecida, mas tem duas fases.
+
+Enquanto há no máximo $c$ clientes no sistema ($i\le c$), cada cliente presente está sendo atendido por um servidor. Com $i$ clientes, há $i$ servidores trabalhando, e a seta de volta vale $i\mu$. A ideia é a mesma do exemplo: multiplicando as setas uma a uma, a seta de ida dá sempre $\lambda$, e as setas de volta dão $\mu$, $2\mu$, $3\mu$, e assim por diante. Por isso
+\begin{equation*}
+  v_i=v_0\,\frac{(\lambda/\mu)^i}{i!}, \qquad i\le c.
+\end{equation*}
+O $i!$ nada mais é do que o produto dos divisores que aparecem nas setas de volta, $1\cdot2\cdot3\cdots i$. No exemplo, $v_2=v_0\cdot1{,}8^2/2=1{,}62\,v_0$.
+
+A partir do estado $c$, todos os servidores estão ocupados e a seta de volta para de crescer: vale sempre $c\mu$. O que acontece é que cada estado passa a ser o anterior vezes $\lambda/(c\mu)$, que é justamente $\rho$:
+\begin{equation*}
+  v_{c+k}=v_c\,\rho^k, \qquad k\ge0,
+\end{equation*}
+em que $v_c$ é o valor que a fórmula da primeira fase dá para $i=c$.
+
+Somando todas as frações de tempo (que precisam somar 1), a primeira fase vira uma soma com poucos termos, e a segunda vira uma progressão geométrica de razão $\rho$, a mesma do exemplo. Fazendo essa soma, chega-se a
+\begin{equation}
+  \frac{1}{v_0}=\sum_{i=0}^{c-1}\frac{(\lambda/\mu)^i}{i!}+\frac{(\lambda/\mu)^c}{c!\,(1-\rho)}.
+  \label{eq:p0}
+\end{equation}
+No exemplo, com $c=2$, os termos são $1$, $1{,}8$ e $1{,}62/0{,}1=16{,}2$, que somam os mesmos 19.
+
+Para o número médio de clientes, a ideia é separar quem está esperando de quem está sendo atendido. Em atendimento, cada um dos $c$ servidores fica ocupado uma fração $\rho$ do tempo, então há em média $c\rho=\lambda/\mu$ clientes sendo servidos (no exemplo, 1,8). Quem espera só aparece quando o sistema tem mais de $c$ clientes: no estado $c+k$, há exatamente $k$ clientes na fila. A partir daí, basta somar esses clientes em todos os estados da segunda fase, usando de novo a soma da progressão geométrica, agora na variante em que cada termo vem multiplicado por $k$. O resultado é
+\begin{equation}
+  \ENq=\frac{v_0\,(\lambda/\mu)^c\,\rho}{c!\,(1-\rho)^2},
+  \qquad
+  \EN=\ENq+\frac{\lambda}{\mu}.
+  \label{eq:en}
+\end{equation}
+No exemplo, $\ENq\approx7{,}674$ e $\EN=7{,}674+1{,}8=9{,}474$, o mesmo valor teórico da Tabela~\ref{tab:resultados} para $\rho=0{,}90$ e $c=2$.
+
+Por fim, como o estado estacionário não depende de como o sistema começou, mas o simulador sempre começa no estado 0 (sistema vazio), o início de cada execução ainda não representa o equilíbrio. É por isso que descartamos um período inicial, o aquecimento (Seção~\ref{sec:duracao}).
+
+\subsection{Lei de Little}
+
+A Lei de Little relaciona as três grandezas principais de um sistema estável: $\EN=\lambda\,\EW$ (GONZAGA, 2026). Ela não depende do número de servidores, então o tempo médio no sistema sai direto da Equação~\ref{eq:en}:
+\begin{equation}
+  \EW=\frac{\EN}{\lambda}.
+  \label{eq:ew}
+\end{equation}
+Como só o atendimento já leva em média $1/\mu$, $\EW$ nunca fica abaixo de $1/\mu$; o que passa disso é o tempo de espera na fila.
+
+\subsection{Filas separadas}
+\label{sec:separadas}
+
+Para comparar, imagine os mesmos $c$ servidores, mas cada um com a sua própria fila, e cada cliente que chega escolhendo um deles ao acaso. Cada servidor passa a receber, em média, $\lambda/c$ clientes por segundo, ainda com chegadas de Poisson, e vira uma fila M/M/1 independente com a mesma ocupação $\rho$. Pela fila M/M/1, o tempo médio no sistema é então
+\begin{equation}
+  \EW_{\text{separadas}}=\frac{1}{\mu\,(1-\rho)},
+  \label{eq:separadas}
+\end{equation}
+que não depende de $c$. É o que acontece num supermercado, em que cada caixa tem a sua fila, ou num balanceador de carga que manda cada requisição para um servidor escolhido ao acaso. A fila única do M/M/c corresponde à fila de um banco, ou ao \textit{pool} de \textit{threads} da introdução.
+
+\section{O simulador}
+\label{sec:simulador}
+
+Partimos do \texttt{simulacao\_v3.c} e mantivemos a mesma estrutura: o relógio salta de evento em evento, a variável \texttt{fila} guarda quantos clientes estão no sistema e as três estruturas \texttt{Info} acumulam as áreas usadas no cálculo de $\EN$ e $\EW$ (ROSS, 2006). As mudanças foram:
+
+\begin{enumerate}
+  \item o programa também lê o número de servidores $c$, o tempo de aquecimento e a semente do gerador. A semente passou a ser lida para que cada repetição use uma semente diferente e conhecida;
+  \item a variável \texttt{saida\_cliente} virou um vetor, com o instante de saída do cliente que está em cada servidor. Servidor livre recebe \texttt{INFINITY}, assim ele nunca é escolhido como próximo evento;
+  \item a cada iteração, um laço procura o servidor que termina primeiro, e o próximo evento é o menor instante entre essa saída e a próxima chegada;
+  \item numa chegada, se \texttt{fila} $<c$, existe servidor livre e o atendimento começa na hora. Numa saída, se depois de decrementar ainda houver \texttt{fila} $\geq c$, alguém estava esperando e o mesmo servidor já começa o próximo atendimento; caso contrário, ele fica livre;
+  \item a ocupação passou a ser dividida por $c$, para representar a ocupação média de cada servidor;
+  \item quando o relógio passa do tempo de aquecimento $T_a$, as áreas das três estruturas \texttt{Info} e a soma dos atendimentos são zeradas, e o número de chegadas até ali é guardado. No fim, as médias são calculadas só sobre a janela de $T_a$ até o fim (Seção~\ref{sec:duracao});
+  \item a função \texttt{aleatorio()} passou a usar \texttt{drand48()} no lugar de \texttt{rand()}, pelo motivo mostrado na Seção~\ref{sec:gerador}.
+\end{enumerate}
+
+O cálculo de $\EN$ (área sob a curva do número de clientes dividida pelo tempo) e de $\EW$ (diferença entre as áreas de $\alpha(t)$ e $\beta(t)$, as chegadas e as saídas acumuladas, dividida pelo número de chegadas) é o mesmo do código original, porque nenhum dos dois depende de quantos servidores existem. A única diferença é que agora o tempo considerado é o da janela depois do aquecimento, e o número de chegadas é contado a partir de $T_a$.
+
+\section{Metodologia}
+\label{sec:metodologia}
+
+\subsection{Cenários}
+
+Fixamos o tempo médio de atendimento em 1~s ($\mu=1$) e usamos quatro ocupações, $\rho\in\{0{,}50;\ 0{,}90;\ 0{,}95;\ 0{,}99\}$, combinadas com sete quantidades de servidores, $c=2^x$ com $x=0,1,\dots,6$, o que dá 28 cenários. Deixamos de fora os casos com $\rho\geq1$, porque neles não existe regime estacionário e não há valor teórico para comparar.
+
+Em cada cenário, a taxa de chegada foi calculada por $\lambda=\rho\,c\,\mu$. Por exemplo, com $\rho=0{,}90$, um servidor recebe 0,9 cliente por segundo, quatro servidores recebem 3,6 e 64 servidores recebem 57,6. Assim, cada servidor fica ocupado a mesma fração do tempo em todos os casos, e a única coisa que muda é quantos servidores dividem a fila. Se mantivéssemos $\lambda$ fixo e só aumentássemos $c$, a espera cairia simplesmente porque sobrariam servidores, o que não diz nada sobre o efeito da fila única. Paramos em $c=64$ porque, pela teoria, a partir daí $\EW$ já fica muito perto de $1/\mu$ em todos os cenários testados.
+
+\subsection{Duração das execuções e aquecimento}
+\label{sec:duracao}
+
+O simulador recebe o tempo total $T$, como na versão original. Uma opção seria usar o mesmo $T$ em todos os cenários, mas isso não é justo entre eles: com 64 servidores e $\rho=0{,}99$ chegam cerca de 63 clientes por segundo, contra 0,99 com um servidor só. Com o mesmo $T$, a execução com 64 servidores teria 64 vezes mais clientes e ficaria bem mais demorada, já que cada evento ainda percorre os $c$ servidores. Em um teste, uma execução com $c=64$ e $T=10^6$~s levou 18~s, o que daria várias horas só para as 1.000 repetições desse cenário.
+
+Por isso, em vez de fixar o tempo, fixamos o número esperado de clientes medidos em cada execução, $10^6$. Num teste inicial, ainda sem aquecimento, $10^5$ clientes levaram a erros de até 13\% com $\rho=0{,}99$, enquanto $10^6$ reduziu esse erro para poucos por cento. Já $10^7$ multiplicaria o tempo total por dez com pouco ganho: a variação entre execuções cai com a raiz do número de clientes, só cerca de $\sqrt{10}\approx3{,}2$ vezes, e com $10^6$ clientes e aquecimento os erros já ficaram abaixo de 1\% (Seção~\ref{sec:resultados}).
+
+A simulação começa com o sistema vazio, o que não representa uma fila em funcionamento normal, principalmente com ocupação alta, em que a fila demora para chegar ao seu tamanho típico. No trabalho anterior, com a fila M/M/1 e $\rho=0{,}99$, testamos descartar $10^3$, $10^4$ e $10^5$~s desse período inicial, chamado de aquecimento, e só com $10^5$~s o intervalo de confiança da média passou a conter o valor teórico. Por isso, o tamanho do aquecimento foi baseado nesse resultado: todas as execuções deste trabalho descartam os primeiros $10^5$ clientes esperados (10\% da janela medida), o que, com um servidor e $\rho=0{,}99$, corresponde aos mesmos cerca de $10^5$~s. O tempo de aquecimento e o tempo total ficam
+\begin{equation}
+  T_a=\frac{10^5}{\lambda},
+  \qquad
+  T=\frac{10^5+10^6}{\lambda}.
+\end{equation}
+Com $c=1$ e $\rho=0{,}99$, isso dá cerca de $10^5$~s de aquecimento e $1{,}1\times10^6$~s no total; com $c=64$, dá cerca de 1.600~s e 17.400~s, e cada execução leva menos de meio segundo.
+
+\subsection{Repetições e estatísticas}
+
+Usamos o método das replicações independentes (GONZAGA, 2026; JAIN, 1991). Cada cenário foi executado $m=1.000$ vezes, com as sementes de 1 a 1.000, somando 28.000 execuções. Cada execução, com a sua semente e o seu próprio aquecimento, é uma replicação e fornece uma única observação $X_i$ de cada medida (ocupação, $\EN$ e $\EW$). Os clientes de uma mesma execução não servem como observações separadas, porque não são independentes: um cliente que espera muito faz o próximo também esperar. Já as médias de execuções diferentes são independentes entre si.
+
+Com as $m$ observações, calculamos a média $\bar{X}$ e o desvio padrão amostral
+\[
+  S=\sqrt{\frac{\sum_{i=1}^{m}(X_i-\bar{X})^2}{m-1}}.
+\]
+O desvio divide por $m-1$ porque uma das informações é ``gasta'' para estimar a própria média; as $m-1$ restantes são os graus de liberdade. O erro padrão da média é $S/\sqrt{m}$, e o intervalo de confiança (IC) de 95\% é
+\begin{equation}
+  \bar{X}\pm h,
+  \qquad
+  h=t_{m-1}\,\frac{S}{\sqrt{m}},
+  \label{eq:ic}
+\end{equation}
+em que $t_{m-1}$ é o valor da distribuição $t$ de Student com $m-1$ graus de liberdade que deixa 97,5\% da área à esquerda. Usamos a $t$, e não a normal, porque o desvio também é estimado pelas próprias execuções; com $m=1.000$, porém, $t_{999}=1{,}962$, quase o $z=1{,}960$ da normal. O número de replicações foi fixado antes das simulações, e não ajustado durante elas, já que parar quando o intervalo ``parece bom'' tende a produzir intervalos estreitos demais (GONZAGA, 2026).
+
+A interpretação do IC é a seguinte: o método captura o valor verdadeiro em 95\% das vezes. Assim, se a teoria e o simulador estiverem corretos, o valor teórico $X_{\text{teo}}$ deve ficar dentro da maioria dos intervalos, mas cerca de 1 em cada 20 deve ficar de fora só por acaso. Também calculamos o erro relativo da média, $(\bar{X}-X_{\text{teo}})/X_{\text{teo}}\times100\%$. Os valores teóricos foram calculados pelas Equações~\ref{eq:p0} a~\ref{eq:ew}.
+
+As execuções foram automatizadas por um \textit{script} em Python, que compila o simulador, roda as repetições em paralelo, calcula as estatísticas e gera as tabelas e os gráficos (com a biblioteca Matplotlib). Os testes foram feitos em um notebook Lenovo LOQ 15IAX9E, com processador Intel Core i5-12450HX (8 núcleos e 12 \textit{threads}), 16~GB de memória RAM e sistema Ubuntu 26.04, usando o GCC 15.2 com a opção \texttt{-O2} e o Python 3.14. Cada \textit{thread} do processador rodava uma execução por vez, e o experimento completo levou cerca de 8 minutos.
+
+\section{Resultados e discussão}
+\label{sec:resultados}
+
+\subsection{Teoria e simulação}
+
+A Tabela~\ref{tab:resultados} mostra, para os 28 cenários, o valor teórico, a média das 1.000 execuções, a margem $h$ do IC de 95\% (Equação~\ref{eq:ic}) e o erro relativo de $\EN$ e $\EW$. A ocupação ficou de fora da tabela porque foi praticamente igual a $\rho$ em todos os casos, com diferença máxima de 0,0001. O erro de Little, $\EN-\lambda\,\EW$, foi zero em todas as execuções.
+
+\begin{table*}[t]
+  \centering
+  \caption{Valores teóricos e resultados das simulações (1.000 execuções por cenário, $\mu=1$, com aquecimento). A coluna IC traz a margem $h$ do intervalo de confiança de 95\%, $\bar{X}\pm h$. O asterisco marca as médias cujo IC não contém o valor teórico.}
+  \label{tab:resultados}
+  \small
+  \begin{tabular}{cr|rrrr|rrrr}
+    \toprule
+    & & \multicolumn{4}{c|}{$\EN$ (clientes)} & \multicolumn{4}{c}{$\EW$ (segundos)} \\
+    $\rho$ & $c$ & teoria & média & IC ($\pm$) & erro (\%) & teoria & média & IC ($\pm$) & erro (\%) \\
+    \midrule
+    0,50 & 1 & 1,000 & 1,000 & $<$0,001 & 0,00 & 2,000 & 2,000 & $<$0,001 & 0,00 \\
+     & 2 & 1,333 & 1,333 & $<$0,001 & 0,00 & 1,333 & 1,333 & $<$0,001 & 0,00 \\
+     & 4 & 2,174 & 2,174 & $<$0,001 & 0,00 & 1,087 & 1,087 & $<$0,001 & 0,00 \\
+     & 8 & 4,059 & 4,059 & $<$0,001 & 0,00 & 1,015 & 1,015 & $<$0,001 & 0,00 \\
+     & 16 & 8,009 & 8,009 & 0,001 & 0,00 & 1,001 & 1,001 & $<$0,001 & 0,00 \\
+     & 32 & 16,000 & 16,001 & 0,001 & 0,00 & 1,000 & 1,000 & $<$0,001 & 0,00 \\
+     & 64 & 32,000 & 32,001 & 0,003 & 0,00 & 1,000 & 1,000 & $<$0,001 & 0,00 \\
+    \midrule
+    0,90 & 1 & 9,000 & 9,002 & 0,011 & 0,02 & 10,000 & 10,001 & 0,012 & 0,01 \\
+     & 2 & 9,474 & 9,482 & 0,011 & 0,09 & 5,263 & 5,267 & 0,006 & 0,08 \\
+     & 4 & 10,690 & 10,688 & 0,011 & $-$0,02 & 2,969 & 2,969 & 0,003 & $-$0,02 \\
+     & 8 & 13,514 & 13,511 & 0,011 & $-$0,02 & 1,877 & 1,876 & 0,001 & $-$0,02 \\
+     & 16 & 19,722 & 19,731 & 0,011 & 0,05 & 1,370 & 1,370 & 0,001 & 0,04 \\
+     & 32 & 32,924 & 32,927 & 0,011 & 0,01 & 1,143 & 1,143 & $<$0,001 & 0,00 \\
+     & 64 & 60,396 & 60,394 & 0,012 & 0,00 & 1,049 & 1,048 & $<$0,001 & $-$0,01 \\
+    \midrule
+    0,95 & 1 & 19,000 & 18,988 & 0,047 & $-$0,06 & 20,000 & 19,987 & 0,049 & $-$0,07 \\
+     & 2 & 19,487 & 19,491 & 0,047 & 0,02 & 10,256 & 10,258 & 0,024 & 0,01 \\
+     & 4 & 20,737 & 20,749 & 0,046 & 0,06 & 5,457 & 5,460 & 0,012 & 0,06 \\
+     & 8 & 23,639 & 23,644 & 0,046 & 0,02 & 3,110 & 3,111 & 0,006 & 0,02 \\
+     & 16 & 30,024 & 29,988 & 0,047 & $-$0,12 & 1,975 & 1,973 & 0,003 & $-$0,12 \\
+     & 32 & 43,618 & 43,571$^{*}$ & 0,047 & $-$0,11 & 1,435 & 1,433$^{*}$ & 0,001 & $-$0,11 \\
+     & 64 & 71,972 & 71,979 & 0,047 & 0,01 & 1,184 & 1,184 & 0,001 & 0,00 \\
+    \midrule
+    0,99 & 1 & 99,000 & 98,243 & 1,148 & $-$0,77 & 100,000 & 99,225 & 1,156 & $-$0,77 \\
+     & 2 & 99,497 & 99,310 & 1,194 & $-$0,19 & 50,251 & 50,151 & 0,601 & $-$0,20 \\
+     & 4 & 100,773 & 99,835 & 1,142 & $-$0,93 & 25,448 & 25,209 & 0,288 & $-$0,94 \\
+     & 8 & 103,733 & 103,868 & 1,190 & 0,13 & 13,098 & 13,113 & 0,150 & 0,12 \\
+     & 16 & 110,244 & 109,787 & 1,186 & $-$0,41 & 6,960 & 6,930 & 0,075 & $-$0,42 \\
+     & 32 & 124,111 & 124,585 & 1,161 & 0,38 & 3,918 & 3,932 & 0,037 & 0,37 \\
+     & 64 & 153,049 & 153,673 & 1,226 & 0,41 & 2,416 & 2,425 & 0,019 & 0,40 \\
+    \bottomrule
+  \end{tabular}
+  \fonte{Elaboração própria.}
+\end{table*}
+
+Com $\rho=0{,}50$, $0{,}90$ e $0{,}95$, o erro relativo ficou abaixo de 0,13\% em todos os valores de $c$. Com $\rho=0{,}99$, os erros foram maiores, de até $-0{,}93\%$, mas aparecem para os dois lados, e o IC também é mais largo, de cerca de $\pm1{,}2\%$ do valor teórico (Figura~\ref{fig:erro}).
+
+O IC resume essa comparação. Das 84 medidas (ocupação, $\EN$ e $\EW$ nos 28 cenários), o valor teórico ficou dentro do intervalo em 81. Com 95\% de confiança, eram esperadas cerca de quatro de fora só por acaso (5\% de 84). As três que ficaram de fora passaram perto da borda do intervalo: $\EN$ e $\EW$ com $\rho=0{,}95$ e $c=32$, que vêm das mesmas execuções, ficaram a $1{,}03\,h$ e $1{,}10\,h$ da teoria, e a ocupação com $\rho=0{,}95$ e $c=64$ ficou a $1{,}5\,h$. Elas não formam nenhum padrão, como erros sempre para o mesmo lado, que indicaria um problema no simulador.
+
+\begin{figure}[htbp]
+  \centering
+  \caption{Erro relativo da média de $\EN$ em relação à teoria. As barras são o IC de 95\%; quando a barra cruza o zero, a teoria está dentro do intervalo. O caso $\rho=0{,}99$ está separado porque o seu IC é cerca de dez vezes mais largo.}
+  \label{fig:erro}
+  \includegraphics[width=\columnwidth]{erro_en_por_c.pdf}
+  \fonte{Elaboração própria.}
+\end{figure}
+
+O desvio padrão também chama atenção nesse cenário. Com $\rho=0{,}99$ e $c=1$, ele foi de 18,5 clientes para uma média de 98,2; ou seja, uma execução isolada, mesmo com um milhão de clientes, pode errar $\EN$ em quase 20\%. Com $\rho=0{,}90$, o desvio fica em torno de 2\% da média. Quanto mais perto de $\rho=1$, mais uma única simulação depende da semente, e mais necessário é repetir. É também por isso que o IC com $\rho=0{,}99$ é o mais largo, já que a margem $h$ é proporcional ao desvio.
+
+\subsection{Efeito do aquecimento}
+
+Para ver o efeito do aquecimento, rodamos o mesmo experimento sem descartar nada, com a mesma janela de $10^6$ clientes e as mesmas sementes. A Tabela~\ref{tab:aquecimento} compara o erro de $\EN$ nos dois casos com $\rho=0{,}99$.
+
+\begin{table}[htbp]
+  \centering
+  \caption{Erro relativo de $\EN$ com $\rho=0{,}99$, sem e com aquecimento (1.000 execuções por cenário). O asterisco marca os casos em que o IC de 95\% não contém o valor teórico.}
+  \label{tab:aquecimento}
+  \small
+  \begin{tabular}{r|rr}
+    \toprule
+    & \multicolumn{2}{c}{erro (\%)} \\
+    $c$ & sem aquecimento & com aquecimento \\
+    \midrule
+    1 & $-$1,70$^{*}$ & $-$0,77 \\
+    2 & $-$0,81 & $-$0,19 \\
+    4 & $-$1,95$^{*}$ & $-$0,93 \\
+    8 & $-$0,43 & 0,13 \\
+    16 & $-$1,15$^{*}$ & $-$0,41 \\
+    32 & $-$0,29 & 0,38 \\
+    64 & $-$0,25 & 0,41 \\
+    \bottomrule
+  \end{tabular}
+  \fonte{Elaboração própria.}
+\end{table}
+
+Sem aquecimento, os sete erros foram negativos, ou seja, a simulação sempre ficou abaixo da teoria. Se fosse apenas variação aleatória, seria de esperar erros para os dois lados. Além disso, em três casos ($c=1$, 4 e 16) o IC nem chegou a conter o valor teórico, enquanto com aquecimento os sete passaram a conter. Isso acontece porque a execução começa com o sistema vazio e, com $\rho=0{,}99$, a fila demora para chegar ao seu tamanho típico, o que puxa a média para baixo. Com o aquecimento, todos os erros chegaram mais perto de zero ou mudaram de lado, e três deles passaram a ser positivos. Com $\rho\leq0{,}95$ a diferença entre os dois casos foi pequena, sempre abaixo de 0,2\%, porque a fila se forma rapidamente.
+
+\subsection{Gerador de números aleatórios}
+\label{sec:gerador}
+
+Na primeira versão do simulador mantivemos o \texttt{rand()} do código original. Com ele, os cenários com 16 e 32 servidores ficavam abaixo da teoria mesmo em execuções mais longas. Para ter certeza de que isso não era o efeito do início vazio, rodamos o experimento completo também com o \texttt{rand()}, com o mesmo aquecimento e as mesmas sementes, mudando só a função \texttt{aleatorio()}. A Tabela~\ref{tab:gerador} mostra os cenários em que a diferença apareceu.
+
+\begin{table}[htbp]
+  \centering
+  \caption{Erro relativo de $\EN$ e ocupação média com cada gerador, ambos com aquecimento. O asterisco marca os casos em que o IC de 95\% não contém o valor teórico.}
+  \label{tab:gerador}
+  \small
+  \setlength{\tabcolsep}{4pt}
+  \begin{tabular}{cr|rr|rr}
+    \toprule
+    & & \multicolumn{2}{c|}{erro (\%)} & \multicolumn{2}{c}{ocupação} \\
+    $\rho$ & $c$ & \texttt{rand} & \texttt{drand48} & \texttt{rand} & \texttt{drand48} \\
+    \midrule
+    0,90 & 16 & $-$0,42$^{*}$ & 0,05 & 0,8997$^{*}$ & 0,9001 \\
+     & 32 & $-$0,36$^{*}$ & 0,01 & 0,8993$^{*}$ & 0,9001 \\
+    0,95 & 16 & $-$0,85$^{*}$ & $-$0,12 & 0,9497$^{*}$ & 0,9500 \\
+     & 32 & $-$0,69$^{*}$ & $-$0,11$^{*}$ & 0,9494$^{*}$ & 0,9500 \\
+    0,99 & 16 & $-$5,09$^{*}$ & $-$0,41 & 0,9895$^{*}$ & 0,9899 \\
+     & 32 & $-$3,93$^{*}$ & 0,38 & 0,9895$^{*}$ & 0,9901 \\
+    \bottomrule
+  \end{tabular}
+  \fonte{Elaboração própria.}
+\end{table}
+
+Mesmo com aquecimento, o \texttt{rand()} ficou 5\% abaixo da teoria com $\rho=0{,}99$ e $c=16$, enquanto o \texttt{drand48()} ficou dentro da variação esperada. Com o \texttt{rand()}, o IC não contém o valor teórico em nenhum dos seis casos da tabela, nem para $\EN$ nem para a ocupação; no experimento completo, isso aconteceu em 39 das 84 medidas, contra 3 com o \texttt{drand48()} (o único asterisco do \texttt{drand48()} na tabela é um dos casos de borda da Seção~\ref{sec:resultados}). A ocupação simulada com o \texttt{rand()} também ficou um pouco abaixo de $\rho$, e a ocupação não depende do tamanho da fila nem do aquecimento. Perto de $\rho=1$, uma diferença pequena na ocupação já muda bastante o tamanho da fila. Com 64 servidores a diferença também aparece, mas menor (ocupação de 0,9898 com $\rho=0{,}99$), e nos cenários com até oito servidores os dois geradores deram resultados parecidos. Não investigamos a causa a fundo, mas, como o resto do código é o mesmo, o problema está nos números gerados pelo \texttt{rand()}. Por isso, todos os outros resultados deste artigo usam o \texttt{drand48()}.
+
+\subsection{Fila única e filas separadas}
+
+A Figura~\ref{fig:ew} responde à pergunta da introdução. As linhas cheias são a teoria do M/M/c, os pontos são as médias simuladas e as linhas tracejadas são o tempo que os mesmos servidores teriam com filas separadas (Equação~\ref{eq:separadas}). Com $c=1$ os dois casos coincidem, mas, a partir daí, a fila única se afasta rapidamente da linha tracejada.
+
+\begin{figure}[htbp]
+  \centering
+  \caption{Tempo médio no sistema em função do número de servidores (eixos em escala logarítmica).}
+  \label{fig:ew}
+  \includegraphics[width=\columnwidth]{ew_por_c.pdf}
+  \fonte{Elaboração própria.}
+\end{figure}
+
+Com $\rho=0{,}90$, o tempo médio no sistema cai de 10~s com um servidor para 2,97~s com quatro, 1,37~s com dezesseis e 1,05~s com 64. Como o atendimento sozinho já leva 1~s em média, a espera na fila cai de 9~s para cerca de 0,05~s. Com $\rho=0{,}99$ a queda é ainda maior, de 100~s para 2,42~s. Com filas separadas, esses mesmos servidores, com a mesma carga, continuariam com 10~s e 100~s.
+
+A explicação é simples. Com filas separadas, um cliente pode ficar esperando numa fila enquanto o servidor ao lado está parado. Com fila única isso não acontece: enquanto houver alguém esperando, nenhum servidor fica ocioso. Além disso, quanto mais servidores, menor a chance de todos estarem ocupados ao mesmo tempo e, quando estão, a fila anda $c$ vezes mais rápido. Na Tabela~\ref{tab:resultados}, $\EN$ cresce com $c$, mas isso não quer dizer que o sistema piorou: com $\rho=0{,}90$ e $c=64$, por exemplo, há em média 60,4 clientes no sistema, dos quais 57,6 ($=\lambda/\mu$) estão sendo atendidos e só 2,8 estão esperando.
+
+\section{Considerações finais}
+\label{sec:conclusao}
+
+O simulador M/M/1 da disciplina foi estendido para $c$ servidores com poucas mudanças, e os resultados concordaram com o modelo M/M/c obtido pelo processo de nascimento e morte. Até $\rho=0{,}95$, o erro relativo de $\EN$ e $\EW$ ficou abaixo de 0,13\% para todos os valores de $c$ testados, e a ocupação de cada servidor ficou igual a $\rho$. Com $\rho=0{,}99$, o erro ficou abaixo de 1\% e foi para os dois lados. No total, o valor teórico ficou dentro do IC de 95\% em 81 das 84 medidas, perto das cerca de 80 esperadas quando teoria e simulador estão corretos.
+
+O aquecimento fez diferença justamente nesse cenário: sem ele, todos os erros com $\rho=0{,}99$ ficavam abaixo da teoria. Também foi preciso trocar o gerador \texttt{rand()} pelo \texttt{drand48()}, porque o primeiro deixava alguns cenários com 16 e 32 servidores abaixo da teoria mesmo com aquecimento. Nos dois casos, o IC confirmou o problema, porque os valores teóricos ficavam fora do intervalo; e as 1.000 repetições deixaram o intervalo estreito o bastante para separar diferenças de 1\% ou 2\% da variação natural.
+
+Sobre a pergunta inicial, mantendo a mesma ocupação em cada servidor, juntar os servidores em uma fila única reduz muito o tempo no sistema em relação a filas separadas, e a vantagem cresce com a carga e com o número de servidores. Com $\rho=0{,}90$, 64 servidores com fila única deixam o tempo médio em 1,05~s, contra 10~s com filas separadas. No servidor web, isso quer dizer que um \textit{pool} com muitas \textit{threads} pode trabalhar com ocupação alta sem que as requisições esperem muito, desde que todas as \textit{threads} retirem requisições da mesma fila.
+
+Este trabalho adota duas simplificações clássicas da teoria de filas: tempos exponenciais e fila de capacidade infinita. Em um servidor web real, os tempos de atendimento costumam ter caudas longas, ou seja, não são exponenciais, e a fila tem um limite máximo, a partir do qual as novas requisições são recusadas (no Tomcat, ele é configurado no conector HTTP). Essas simplificações foram adotadas porque permitem usar as fórmulas fechadas do processo de nascimento e morte (Equações~\ref{eq:p0} a~\ref{eq:ew}) e, assim, comparar teoria e simulação. Outra limitação é que o tamanho do aquecimento foi baseado no trabalho anterior, sem aplicar aqui um método próprio para encontrar o fim do transiente, como a média móvel de replicações (GONZAGA, 2026).
+
+\section*{Referências}
+
+\begin{SingleSpace}
+\raggedright
+\noindent
+APACHE SOFTWARE FOUNDATION. \textbf{Apache Tomcat 10 Configuration Reference: the HTTP Connector}. Versão 10.1.62, 2026. Disponível em: \url{https://tomcat.apache.org/tomcat-10.1-doc/config/http.html}. Acesso em: 30 nov. 2026.
+
+\vspace{0.4em}
+\noindent
+GONZAGA, Flávio Barbieri. \textbf{Análise de desempenho}. Alfenas: Universidade Federal de Alfenas, 2026. Notas de aula (slides).
+
+\vspace{0.4em}
+\noindent
+JAIN, Raj. \textbf{The art of computer systems performance analysis: techniques for experimental design, measurement, simulation, and modeling}. New York: John Wiley \& Sons, 1991.
+
+\vspace{0.4em}
+\noindent
+MEYER, Paul L. \textbf{Probabilidade: aplicações à estatística}. 2. ed. Rio de Janeiro: LTC -- Livros Técnicos e Científicos, 1983.
+
+\vspace{0.4em}
+\noindent
+ROSS, Sheldon M. \textbf{Simulation}. 4. ed. San Diego: Academic Press, 2006.
+
+\vspace{0.4em}
+\noindent
+TRIVEDI, Kishor S. \textbf{Probability and statistics with reliability, queuing, and computer science applications}. 2. ed. New York: John Wiley \& Sons, 2001.
+\end{SingleSpace}
+
+\end{document}

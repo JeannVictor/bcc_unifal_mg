@@ -1,0 +1,202 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[margin=2cm]{geometry}
+\usepackage{microtype}
+\usepackage{amsmath}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{tabularx}
+\usepackage{array}
+\usepackage{caption}
+\usepackage{float}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning,fit,calc}
+\usepackage[hidelinks]{hyperref}
+
+\renewcommand{\figurename}{Figura}
+\renewcommand{\tablename}{Tabela}
+\renewcommand{\contentsname}{Sumário}
+\captionsetup{font=small,labelfont=bf}
+\setlength{\parskip}{3pt}
+\newcommand{\code}[1]{\texttt{#1}}
+
+\title{\vspace{-1.2cm}Plataforma de vendas com Kafka e Spark\\[2pt]
+\large DCE540 -- Computação Paralela -- Projeto 3}
+\author{Thallysson Luis Teixeira Carvalho \quad Jeann Victor Batista}
+\date{Dezembro de 2026}
+
+\begin{document}
+\maketitle
+\vspace{-0.6cm}
+
+\section{Arquitetura}
+
+O projeto roda a partir do notebook \code{projeto\_vendas.ipynb}, que chama funções dos módulos em \code{src/}. O Spark fica em modo local (\code{local[*]}) e o Docker sobe só o Kafka e a Kafka UI do kit. Ao iniciar, o notebook executa \code{docker compose down -v} e \code{up -d}, espera o broker responder e cria o tópico \code{vendas} com quatro partições; cada execução parte, portanto, de um tópico vazio. O painel em streaming é iniciado antes do produtor, que roda como subprocesso e publica enquanto o painel consome. Terminada a publicação, a ingestão em lote lê o tópico completo e grava o Parquet limpo usado pelos relatórios, pela conferência e pelos testes de desempenho (Figura~\ref{fig:arq}).
+
+Todos os números deste relatório saíram de uma mesma execução do notebook, que levou 188~s, em um computador portátil com Intel Core i5-10210U (4 núcleos, 8 threads) e 7,6~GB de RAM. Como só cerca de 2~GB estavam livres, limitamos a memória do driver do Spark a 2~GB. As versões foram Java 17.0.18, PySpark 4.0.4 e Kafka 4.3.1 (imagem \code{apache/kafka:latest} do kit).
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[
+  box/.style={draw,rounded corners=2pt,align=center,font=\footnotesize,minimum height=0.9cm,inner sep=3pt},
+  dado/.style={draw,align=center,font=\footnotesize,minimum height=0.8cm,inner sep=3pt,fill=gray!10},
+  seta/.style={-{Stealth[length=2mm]},thick},
+  node distance=0.45cm and 0.6cm]
+\node[box] (prod) {produtor\_vendas.py\\(subprocesso)};
+\node[dado,right=of prod] (kafka) {Kafka\\tópico \code{vendas}\\4 partições};
+\node[box,above right=0.15cm and 0.8cm of kafka] (stream) {Structured Streaming\\validação + catálogo,\\watermark 1\,h, dedup,\\janela 1\,h};
+\node[box,below right=0.15cm and 0.8cm of kafka] (lote) {Leitura em lote\\validação + catálogo,\\dedup por offset};
+\node[dado,right=of stream] (painel) {\code{saida/painel}\\(foreachBatch)\\+ checkpoint};
+\node[dado,right=of lote] (limpo) {\code{saida/limpo}\\Parquet por dia};
+\node[dado,below=0.3cm of limpo] (rej) {\code{saida/rejeitados}\\quarentena};
+\node[box,right=0.7cm of $(painel)!0.5!(limpo)$] (conf) {relatórios,\\conferência,\\desempenho};
+\draw[seta] (prod) -- (kafka);
+\draw[seta] (kafka) -- (stream.west);
+\draw[seta] (kafka) -- (lote.west);
+\draw[seta] (stream) -- (painel);
+\draw[seta] (lote) -- (limpo);
+\draw[seta] (lote.south) |- (rej.west);
+\draw[seta] (painel) -- (conf);
+\draw[seta] (limpo) -- (conf);
+\end{tikzpicture}
+\caption{Fluxo de dados. O catálogo (16 linhas) entra nos dois caminhos por broadcast. O notebook orquestra todas as etapas na ordem mostrada.}
+\label{fig:arq}
+\end{figure}
+
+A validação está em um único arquivo (\code{src/limpeza.py}), chamado pelo streaming e pelo lote, e a função que agrega o painel por janela (\code{agregar\_por\_janela}) é reaproveitada na conferência. Fizemos assim para que uma eventual diferença entre painel e relatórios apontasse direto para o que só o streaming tem (watermark, estado e reinício), já que as regras de negócio são o mesmo código nos dois caminhos.
+
+\section{Decisões}
+
+Antes de escrever código, geramos os 300 mil eventos em CSV com o próprio produtor e contamos os defeitos: 1.520 mensagens com JSON truncado; entre 714 e 814 eventos com cada um dos campos \code{sku}, \code{quantidade}, \code{cliente\_id} e \code{status} nulo; 767 com quantidade 0 ou $-1$; 831 com desconto de 1,2 ou $-0{,}1$; cerca de 6 mil reenvios de eventos recentes; atrasos de até 45 minutos; e um SKU com 40\% das vendas. A leitura do \code{produtor\_vendas.py} confirmou a origem de cada defeito e orientou as regras a seguir.
+
+\paragraph{Dados defeituosos.}
+Um evento é inválido quando o JSON não pode ser lido, falta um campo obrigatório, a quantidade é menor que 1, o desconto está fora de $[0,1)$, o frete é negativo, o SKU não existe no catálogo, o preço difere do catálogo, canal, forma de pagamento, status ou UF estão fora do domínio, ou o \code{ts\_evento} não pode ser convertido. As regras são avaliadas em ordem fixa e o evento recebe só o primeiro motivo, de modo que um evento com dois defeitos é contado uma vez. Gravamos os inválidos em \code{saida/rejeitados} com o texto original, a partição e o offset, para contá-los por motivo e poder voltar à mensagem.
+
+O desconto inválido foi o caso que mais discutimos. Cogitamos limitá-lo ao intervalo válido ou zerá-lo, mas não há como saber qual desconto foi de fato concedido, e qualquer valor escolhido alteraria o faturamento sem base nos dados. Rejeitamos o evento, ao custo de 831 vendas (0,3\% das mensagens). Cancelamentos e devoluções ficam no Parquet limpo, porque deles saem as taxas da Tabela~\ref{tab:ingestao}, mas faturamento e itens vendidos contam só o status \code{pago}. O valor de uma venda é $\text{quantidade}\times\text{preço}\times(1-\text{desconto})+\text{frete}$. Incluímos o frete por ser parte do que o cliente pagou, mesmo não sendo receita de produto.
+
+\paragraph{Repetições.}
+O campo \code{id\_pedido} se repete em eventos legítimos, porque um pedido pode ter vários itens, e por isso não serve como chave. Os reenvios do gerador têm o mesmo \code{id\_evento} e conteúdo idêntico. Como o produtor usa \code{id\_evento} como chave da mensagem, todas as cópias caem na mesma partição, e a cópia que vale é a de menor offset (a primeira a chegar). No lote isso é feito com \code{row\_number} sobre \code{id\_evento} ordenado por partição e offset. No streaming usamos \code{dropDuplicatesWithinWatermark}, que guarda as chaves apenas enquanto o watermark não as ultrapassa. Pelo código do produtor, um reenvio copia um dos últimos 500 eventos; com um evento a cada 1,2~s em média, isso dá cerca de 10 minutos de tempo simulado, bem abaixo do watermark.
+
+\paragraph{Atrasos.}
+Escolhemos watermark de 1 hora porque o maior atraso medido foi de 45 minutos (Seção~\ref{sec:conf}). O custo é manter em estado as janelas que o watermark ainda não fechou, o que corresponde a até cerca de duas horas de tempo de evento. Nesta execução foram em torno de 25 mil linhas de estado por micro-batch, somando deduplicação e agregação. Um watermark de 10 minutos diminuiria esse estado, mas 7.555 eventos chegaram com atraso maior que isso. Não rodamos o painel com outros valores de watermark; esse número é uma estimativa feita a partir do perfil de atraso.
+
+\paragraph{Janelas e modo de saída.}
+O painel usa janelas fixas de 1 hora por categoria, o que deu 712 linhas para os pouco mais de quatro dias simulados. Descartamos janelas deslizantes porque cada evento entraria em mais de uma janela, e a conferência com o lote deixaria de ser uma comparação direta de somas. Nossa primeira ideia de saída foi uma tabela em memória. Ela some quando a consulta reinicia, e o Spark só a reconstrói pelo checkpoint no modo \code{complete}, que reemite todas as janelas a cada batch. Ficamos com o modo \code{update} e \code{foreachBatch}: cada micro-batch grava as linhas alteradas em \code{saida/painel/batch\_id=N}, sobrescrevendo apenas essa pasta. Se o Spark reprocessar um batch depois de uma falha, a pasta é reescrita com o mesmo conteúdo, e o painel exibe a versão mais recente de cada par (janela, categoria). A leitura foi limitada a 20 mil mensagens por micro-batch (\code{maxOffsetsPerTrigger}), o que dividiu o tópico em 16 batches com dados. Sem o limite, o tópico seria consumido em poucos batches grandes e não haveria um ponto intermediário para simular a falha.
+
+\paragraph{Armazenamento.}
+O Parquet limpo é particionado por \code{dia}. Com cinco dias de dados, isso dá cinco pastas. Antes da escrita fazemos \code{repartition("dia")}, o que resulta em um arquivo por dia (de 0,9 a 1,9~MB). Particionar também por categoria daria 35 pastas, e por hora, cerca de 100, com arquivos de 80 a 220~KB em média para apenas 294 mil linhas. A Seção~\ref{sec:desemp} mede o custo de ler muitos arquivos pequenos, mas não comparamos diretamente esses esquemas de particionamento.
+
+\paragraph{Produtos populares.}
+O SKU-001 concentra 40,4\% das vendas. Quando as linhas são redistribuídas por hash do SKU em 8 partições, a task que recebe o SKU-001 fica com 169.064 linhas, 4,0 vezes a média das sete tasks que receberam dados (42 mil). Esse desequilíbrio não afeta as agregações por SKU, porque o Spark faz agregação parcial antes do shuffle (\code{HashAggregate} $\rightarrow$ \code{Exchange} $\rightarrow$ \code{HashAggregate}), e cada task envia no máximo uma linha por SKU. O único ponto em que as linhas cruas seriam redistribuídas por SKU é o join com o catálogo. Como o catálogo tem 16 linhas, fazemos esse join com broadcast, o que elimina o shuffle. O AQE ficou ligado, com o tratamento de skew em joins que vem habilitado por padrão. Não implementamos salting, porque depois do broadcast não sobra nenhum shuffle de linhas por SKU para equilibrar.
+
+\paragraph{Consistência.}
+Esperávamos que painel e lote dessem exatamente o mesmo total, já que usam as mesmas regras, a mesma deduplicação e um watermark maior que o atraso máximo. A Seção~\ref{sec:conf} confirma isso. Também fixamos \code{spark.sql.session.timeZone=UTC}, porque o \code{ts\_evento} chega sem fuso. Sem isso, o dia e a janela de cada venda dependeriam do fuso da máquina que executa o notebook.
+
+\paragraph{Desempenho.}
+Medimos quatro comparações sobre os mesmos 294 mil eventos limpos: número de partições do shuffle, join com e sem broadcast, quantidade de arquivos e cache. Cada medição tem uma execução de aquecimento seguida de cinco execuções, e reportamos a mediana. As consultas terminam no sink \code{noop}, que executa o plano inteiro sem custo de escrita. No pipeline principal usamos 8 partições de shuffle em vez das 200 do padrão, pelo resultado da primeira comparação.
+
+\section{Resultados}
+
+O tópico recebeu 306.073 mensagens. A Tabela~\ref{tab:ingestao} mostra o destino de cada uma. As parcelas fecham: lidas = rejeitadas + duplicatas + limpas, e o notebook verifica isso a cada execução.
+
+\begin{table}[H]
+\centering\small
+\begin{minipage}[t]{0.45\textwidth}\centering
+\begin{tabular}{lr}
+\toprule
+Etapa & Mensagens \\ \midrule
+Lidas do tópico & 306.073 \\
+\quad JSON inválido & 1.520 \\
+\quad desconto inválido & 831 \\
+\quad \code{sku} nulo & 814 \\
+\quad quantidade 0 ou $-1$ & 767 \\
+\quad quantidade nula & 762 \\
+\quad \code{status} nulo & 751 \\
+\quad \code{cliente\_id} nulo & 714 \\
+Rejeitadas (quarentena) & 6.159 \\
+Duplicatas removidas & 5.971 \\
+\textbf{Eventos limpos} & \textbf{293.943} \\ \bottomrule
+\end{tabular}
+\end{minipage}\hfill
+\begin{minipage}[t]{0.52\textwidth}\centering
+\begin{tabular}{lr}
+\toprule
+Indicador (só \code{pago}) & Valor \\ \midrule
+Faturamento & R\$ 131.757.026,78 \\
+Itens vendidos & 459.469 \\
+Pedidos distintos & 128.992 \\
+Clientes & 2.000 \\
+Período & 01/11 07:19 a 05/11 12:06 \\
+Cancelados / devolvidos & 7,0\% / 3,0\% \\
+Canal site / app / loja & 50,4\% / 35,0\% / 14,6\% \\
+SP / MG / RJ & 35,1\% / 20,1\% / 12,0\% \\ \bottomrule
+\end{tabular}
+\end{minipage}
+\caption{À esquerda, o destino das mensagens na ingestão. À direita, os totais do Parquet limpo; as porcentagens de canal e estado são do faturamento.}
+\label{tab:ingestao}
+\end{table}
+
+Nenhuma regra de domínio (canal, UF, preço, SKU fora do catálogo) foi violada nesta base. Mantivemos essas regras para o caso de o gerador mudar; não medimos o custo delas, que se resume a comparações por linha. O produto mais vendido em itens é o teclado mecânico (SKU-001), com 185.869 unidades e R\$~53,8 milhões. O segundo em itens é o mouse sem fio (64.762), mas o segundo em faturamento é o monitor de 24 polegadas, com R\$~32,5 milhões em apenas 36.784 unidades. Dos dez primeiros de cada ranking, oito produtos aparecem nos dois; a ordem é que muda. Os clientes estão mais equilibrados: o maior comprador (C1220) somou R\$~95,3 mil em 69 pedidos, e o décimo, R\$~89,6 mil. A Figura~\ref{fig:dia} mostra o faturamento diário. Os dias 1 e 5 são menores porque o período simulado começa às 7h do dia 1 e termina ao meio-dia do dia 5. Nos três dias completos, o faturamento ficou entre R\$~31,4 e 31,7 milhões. Periféricos respondem por 46\% do total do período.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.9\textwidth]{figuras/faturamento_dia_categoria.pdf}
+\vspace{-0.2cm}
+\caption{Faturamento pago por dia e categoria (R\$ milhões).}
+\label{fig:dia}
+\end{figure}
+
+\section{Conferência entre streaming e lote}
+\label{sec:conf}
+
+O streaming processou as 306.073 mensagens em 17 micro-batches, em 82 segundos. Depois do quinto batch com dados, o notebook interrompe a consulta de propósito e a reinicia com o mesmo checkpoint. O primeiro batch após o reinício foi o de número 5, e o último antes da parada tinha sido o 4: nenhum batch foi repetido ou pulado. Para a conferência, recalculamos no lote as mesmas métricas por janela de 1 hora e categoria e comparamos linha a linha com a visão final do painel, usando um \emph{full outer join}. As 712 combinações de janela e categoria coincidiram, sem nenhuma presente só de um lado. Os totais também são iguais: R\$~131.757.026,78 de faturamento, 459.469 itens e 293.943 eventos, com diferença zero em cada categoria.
+
+Atribuímos a igualdade exata ao perfil de atraso. Para cada evento, calculamos a distância entre seu horário e o maior horário já visto antes dele na mesma partição. Houve 8.872 eventos atrasados, com atraso máximo de 45,0 minutos e percentil 99 de 44,9 minutos. Nenhum passou de 60 minutos, e o Spark registrou zero linhas descartadas pelo watermark em todos os batches. Não testamos watermarks menores. Pelo perfil, 3.241 eventos têm atraso acima de 30 minutos e seriam candidatos a descarte com um watermark desse tamanho. Quantos seriam de fato perdidos é difícil prever, porque o Spark calcula o watermark com o maior horário de todas as partições e só o atualiza entre batches, enquanto a nossa medida é por partição e evento a evento.
+
+\section{Desempenho}
+\label{sec:desemp}
+
+A Figura~\ref{fig:desemp} e a Tabela~\ref{tab:desemp} trazem as medianas. A maior dispersão entre as cinco repetições apareceu no ranking com 200 partições e AQE desligado (de 1,21 a 2,09~s) e no SortMergeJoin (de 0,31 a 0,56~s). Em uma execução anterior do notebook, as medianas chegaram a diferir 31\% destas (cache: 0,38~s contra 0,29~s), mas a ordem entre configuração padrão e ajustada foi a mesma nas cinco comparações.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.95\textwidth]{figuras/desempenho.pdf}
+\vspace{-0.2cm}
+\caption{Mediana de 5 execuções (s). Cinza: configuração padrão; azul: ajustada.}
+\label{fig:desemp}
+\end{figure}
+
+\begin{table}[H]
+\centering\small
+\begin{tabularx}{\textwidth}{lXrrr}
+\toprule
+Experimento & Configuração (padrão $\rightarrow$ ajustada) & Padrão (s) & Ajustada (s) & Ganho \\ \midrule
+Ranking de clientes & 200 $\rightarrow$ 8 partições, AQE desligado & 1,61 & 0,16 & 10,0$\times$ \\
+Ranking de clientes & 200 $\rightarrow$ 8 partições, AQE ligado & 0,20 & 0,14 & 1,5$\times$ \\
+Vendas $\times$ catálogo & SortMergeJoin $\rightarrow$ broadcast & 0,34 & 0,14 & 2,4$\times$ \\
+Faturamento por dia & 2000 arquivos (24,8 MB) $\rightarrow$ 4 (8,9 MB) & 1,77 & 0,11 & 16,1$\times$ \\
+Três consultas & sem cache $\rightarrow$ com cache & 0,29 & 0,21 & 1,4$\times$ \\ \bottomrule
+\end{tabularx}
+\caption{Medianas das comparações de desempenho.}
+\label{tab:desemp}
+\end{table}
+
+\textbf{Partições de shuffle.} O ranking agrega cerca de 2 mil clientes. Com 200 partições e o AQE desligado, o plano tem dois shuffles com 200 tasks cada (\code{hashpartitioning} e \code{rangepartitioning} do \code{orderBy}), com cerca de 10 linhas por task. Atribuímos a diferença ao custo de agendar e iniciar 400 tasks quase vazias; não chegamos a conferir a duração de cada task na Spark UI. Com o AQE ligado, o Spark junta as partições pequenas durante a execução (o resultado final ficou com uma partição), e a configuração padrão do Spark 4 ficou apenas 0,07~s atrás da ajustada.
+
+\textbf{Broadcast.} Sem broadcast, o \code{explain()} mostra um \code{SortMergeJoin} com \code{Exchange} e \code{Sort} dos dois lados. As vendas passam por um shuffle por SKU só para encontrar 16 linhas de catálogo, e é esse o shuffle que concentraria o SKU-001 em uma task. Com broadcast, o catálogo é copiado para cada executor, o join vira \code{BroadcastHashJoin} e as vendas não saem da partição em que estão.
+
+\textbf{Arquivos pequenos.} Gravar os mesmos dados em 2000 arquivos levou 21,5~s, contra 0,9~s para 4 arquivos, e ocupou 2,8 vezes mais disco. Nossa explicação, sem ter medido cada parcela, é que cada arquivo carrega rodapé, estatísticas e dicionários próprios, e a compressão colunar rende pouco com cerca de 150 linhas por arquivo. Na leitura, são 2000 aberturas de arquivo para o mesmo volume. Foi a maior diferença medida: 16 vezes na leitura e 25 na escrita.
+
+\textbf{Cache.} Três agregações seguidas sobre o mesmo subconjunto (vendas pagas de site e app) caíram de 0,29~s para 0,21~s. A materialização do cache custou 0,91~s, então ele só compensa a partir de cerca de 11 repetições dessas três consultas. Como o Parquet é pequeno e colunar, relê-lo do disco já é barato, o que limita o ganho. Esperamos ganho maior quando o subconjunto vem de um processamento caro, como a leitura do Kafka com validação, mas não medimos esse caso.
+
+\section{Dificuldades e divisão de tarefas}
+
+\textbf{Dificuldades.} (i) O \code{docker-compose.yml} fixa os nomes de container \code{kafka-spark} e \code{kafka-ui-spark}, os mesmos usados nas aulas. Containers parados de uma aula anterior impediam o kit de subir. O notebook agora remove esses containers quando estão parados e pertencem a outro projeto, e falha com uma mensagem clara quando estão rodando. (ii) Logo após a criação do tópico, o broker ainda não tinha líder para as partições, e a consulta de offsets falhava. Passamos a esperar até todas as partições terem líder. (iii) No PySpark 4, o \code{endOffset} do progresso da consulta vem como representação textual de um dicionário Python, e não como JSON, o que quebrou a detecção do fim do tópico até tratarmos os dois formatos. (iv) O painel ao vivo tentava ler \code{saida/painel} enquanto o primeiro batch ainda estava sendo escrito, e o Spark não conseguia inferir o schema. A leitura agora só acontece quando existe uma pasta com \code{\_SUCCESS}. (v) A troca da tabela em memória por \code{foreachBatch}, descrita na Seção~2, veio de percebermos que a primeira opção não atendia ao requisito de reinício. (vi) Ao trazer horários para o Python com \code{collect()}, eles eram convertidos para o fuso local e apareciam três horas antes. Passamos a formatá-los dentro do Spark.
+
+\textbf{Limitações.} O produtor rodou sem pausa: os pouco mais de quatro dias simulados foram publicados em cerca de 30~s e consumidos pelo painel em 82~s. Por isso não avaliamos a latência do painel com eventos chegando no ritmo de uma loja real. Os testes de desempenho usaram um único volume (294 mil eventos, que cabem em memória) e uma única máquina. Com os 3 milhões de eventos sugeridos no enunciado, os resultados de cache e de partições de shuffle podem mudar.
+
+\textbf{Divisão de tarefas.} Thallysson ficou com a orquestração do ambiente (Docker, criação do tópico e execução do produtor em paralelo), a ingestão em lote com validação, quarentena e deduplicação, e o painel em streaming com watermark, \code{foreachBatch} e a demonstração de reinício pelo checkpoint. Jeann ficou com os relatórios históricos e os gráficos, a análise de skew, a conferência entre painel e lote e os quatro experimentos de desempenho.
+
+\end{document}

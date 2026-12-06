@@ -1,0 +1,42 @@
+# Ambiente virtual Python (recriável com: python3 -m venv venv && pip install -r requirements.txt)
+venv/
+.venv/
+env/
+
+# Cache e artefatos do Python
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.ipynb_checkpoints/
+
+# Arquivos locais de assistentes de IA / ferramentas
+.claude/
+CLAUDE.local.md
+
+# Editores e sistema operacional
+.vscode/
+.idea/
+*.swp
+*~
+.DS_Store
+Thumbs.db
+
+# Auxiliares do LaTeX (o .tex e o .pdf final continuam versionados)
+*.aux
+*.log
+!resultados/verifica_porte.log
+*.out
+*.toc
+*.fls
+*.fdb_latexmk
+*.synctex.gz
+*.lof
+*.lot
+*.bbl
+*.blg
+*.xdv
+
+# Saídas temporárias de testes rápidos (use --outdir tmp/...)
+tmp/

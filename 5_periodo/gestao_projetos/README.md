@@ -1,16 +1,11 @@
 # Gestão de Projetos
 
-Materiais acadêmicos de **Gestão de Projetos**.
+> 5º período · 2026/1
 
-- **Período:** 5º período
-- **Semestre cursado:** 2026/1
-- **Situação do período:** concluído
-- **Arquivos catalogados:** 64
+Planejamento e acompanhamento de projetos de software. O material guardado aqui é o trabalho final, em que a gestão foi aplicada ao desenvolvimento de um produto completo.
 
-## Organização
+## Trabalho final
 
-| Categoria | Descrição | Arquivos |
-|---|---|---:|
-| [trabalhos/](trabalhos/) | Trabalhos, relatórios e entregas da disciplina. | 64 |
+[**Coin Converter**](trabalhos/trabalho_final/) — API REST para conversão de moedas em tempo real. Qualquer pessoa pode converter valores e ver estatísticas globais; usuários cadastrados têm histórico pessoal e conversões favoritas. Feito em Java/Spring Boot, empacotado com Docker e Docker Compose. O README do projeto descreve arquitetura, tecnologias e como rodar.
 
-[Voltar para 5º período](../README.md)
+[← 5º período](../README.md)

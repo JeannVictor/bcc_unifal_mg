@@ -1,0 +1,17 @@
+sku,nome,categoria,preco
+SKU-001,Teclado mecânico,Periféricos,289.90
+SKU-002,Mouse sem fio,Periféricos,89.90
+SKU-003,Monitor 24 polegadas,Monitores,899.00
+SKU-004,Webcam Full HD,Vídeo e áudio,199.90
+SKU-005,Headset gamer,Vídeo e áudio,249.90
+SKU-006,Hub USB-C,Acessórios,129.90
+SKU-007,SSD 1TB,Armazenamento,449.00
+SKU-008,Cabo HDMI 2m,Acessórios,29.90
+SKU-009,Mousepad grande,Periféricos,59.90
+SKU-010,Suporte para notebook,Acessórios,119.90
+SKU-011,Carregador 65W,Acessórios,159.90
+SKU-012,Pen drive 64GB,Armazenamento,39.90
+SKU-013,Placa de captura,Vídeo e áudio,599.00
+SKU-014,Roteador Wi-Fi 6,Rede,349.90
+SKU-015,Estabilizador 1000VA,Rede,279.90
+SKU-016,Cadeira ergonômica,Móveis,799.00

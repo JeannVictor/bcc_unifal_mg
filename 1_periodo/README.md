@@ -1,16 +1,14 @@
-# 1º Período
+# 1º Período — 2024/1
 
-Disciplinas cursadas em **2024/1**. Situação: **concluído**.
+Primeiro semestre do curso. O foco é construir a base: programar em C desde o zero, entender como um computador representa e processa informação (binário, portas lógicas) e revisar/fortalecer a matemática que sustenta o restante da graduação.
 
-## Disciplinas
+| Disciplina | Do que se trata |
+|---|---|
+| [AEDS I — Prática](aeds_i_pratica/) | Primeiros programas em C: condicionais, laços, vetores, matrizes, registros e arquivos, em seis projetos curtos e dois trabalhos maiores. |
+| [AEDS I — Teoria](aeds_i_teoria/) | Lógica de programação e algoritmos clássicos resolvidos em C a partir de duas listas de exercícios. |
+| [Fundamentos de Matemática (FMCC)](fdmm/) | Revisão de matemática básica: conjuntos, funções, logaritmos, trigonometria, matrizes, combinatória, polinômios e noções de cálculo. |
+| [Geometria Analítica](geometria_analitica/) | Matrizes, sistemas lineares, vetores, retas, planos e cônicas. |
+| [Introdução à Ciência da Computação](icc/) | Panorama da área (história, hardware, SO, redes, web) e prática de terminal Linux, shell script e Git. |
+| [Lógica Digital](logica_digital/) | Sistemas de numeração, álgebra booleana, mapas de Karnaugh e circuitos combinacionais/sequenciais. |
 
-| Disciplina | Arquivos | Tamanho |
-|---|---:|---:|
-| [Algoritmos e Estruturas de Dados I - Prática](aeds_i_pratica/) | 19 | 1.7 MB |
-| [Algoritmos e Estruturas de Dados I - Teoria](aeds_i_teoria/) | 34 | 323.7 KB |
-| [Fundamentos de Matemática para Ciência da Computação](fdmm/) | 14 | 102.8 MB |
-| [Geometria Analítica](geometria_analitica/) | 34 | 104.3 MB |
-| [Introdução à Ciência da Computação](icc/) | 41 | 81.1 MB |
-| [Lógica Digital](logica_digital/) | 10 | 11.3 MB |
-
-[Voltar ao início](../README.md)
+[← Voltar ao início](../README.md)

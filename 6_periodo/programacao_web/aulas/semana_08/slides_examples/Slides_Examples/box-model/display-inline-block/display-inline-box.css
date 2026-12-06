@@ -1,0 +1,17 @@
+span {
+    margin: 20px;
+    padding: 20px;
+    width: 80px;
+    height: 50px;
+    background-color: lightblue;
+    border: 2px solid blue;
+    display: inline-block;  /* included */
+
+}
+
+p {
+    padding : 30px;
+    border: 2px solid blue;
+}
+
+    

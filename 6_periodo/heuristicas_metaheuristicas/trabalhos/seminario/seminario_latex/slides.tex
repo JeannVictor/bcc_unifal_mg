@@ -1,0 +1,798 @@
+% Seminario - DCE770 Heuristicas e Metaheuristicas
+% Tema: Otimizacao por Colonia de Formigas (ACO)
+% Compilar: pdflatex slides.tex (duas vezes, por causa da barra de progresso)
+% No Overleaf: envie esta pasta inteira (slides.tex, beamerthemeunifal.sty, figuras/) e use o compilador pdfLaTeX.
+% Roteiro de fala de cada slide: roteiro.md
+\documentclass[aspectratio=169, 11pt]{beamer}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage[brazilian]{babel}
+\usepackage{amsmath, amssymb}
+\usepackage{booktabs}
+\usepackage{multirow}
+\usepackage{array}
+\usepackage{graphicx}
+\usetheme{unifal}
+\usetikzlibrary{decorations.markings}
+\definecolor{unifalAmarelo}{HTML}{F5C400}
+
+% ---------------------------------------------------------------- pseudocodigo no estilo das aulas
+\usepackage[ruled, linesnumbered, vlined]{algorithm2e}
+\SetAlgorithmName{Algoritmo}{algoritmo}{Lista de algoritmos}
+\newcommand{\kwazul}[1]{\textcolor{unifalAzul}{\textbf{#1}}}
+\SetKwSty{kwazul}
+\SetKwInput{Entrada}{\textcolor{unifalVermelho}{Entrada}}
+\SetKwInput{Saida}{\textcolor{unifalVermelho}{Saída}}
+\SetKw{KwRet}{retorne}
+\SetKw{KwTo}{até}
+\SetKwFor{While}{enquanto}{faça}{fim}
+\SetKwFor{For}{para}{faça}{fim}
+\SetKwIF{If}{ElseIf}{Else}{se}{então}{senão se}{senão}{fim}
+\SetCommentSty{texttt}
+\SetKwComment{tcp}{// }{}
+\SetAlFnt{\small}
+\SetAlCapFnt{\small}
+\SetNlSty{}{\color{unifalEscuro}\tiny}{}
+
+% ---------------------------------------------------------------- utilitarios
+\newcommand{\conferir}[1][conferir]{\textsuperscript{\tiny\textcolor{unifalVermelho}{[#1]}}}
+\newcommand{\Nk}{\mathcal{N}_i^{k}}   % vizinhanca viavel da formiga k na cidade i
+
+% Estilos dos desenhos
+\tikzset{
+  cid/.style={circle, fill=unifalAzul, text=white, minimum size=13pt, inner sep=0pt, font=\scriptsize\bfseries},
+  ninho/.style={rectangle, rounded corners=1pt, fill=unifalEscuro, text=white, minimum size=12pt, inner sep=2pt, font=\scriptsize},
+  aresta/.style={unifalCinza, line width=0.5pt},
+  fer/.style={unifalAzul, line width=#1},
+  caminho/.style={unifalEscuro, line width=0.6pt},
+  % ferpontos={passo}{inicio}{fim}: bolinhas de feromonio ao longo do caminho
+  ferpontos/.style n args={3}{decoration={markings,
+      mark=between positions #2 and #3 step #1 with {\fill[unifalAmarelo] (0,0) circle (0.085);}},
+      postaction={decorate}},
+  % formigas={posicao}: uma formiga (dois circulos) na posicao relativa do caminho
+  formigas/.style={decoration={markings,
+      mark=at position #1 with {\fill[black] (-0.09,0) circle (0.1); \fill[black] (0.1,0) circle (0.075);}},
+      postaction={decorate}},
+  % formiga desenhada (aponta para +x), usada nos enfeites
+  formiga/.pic={
+    \draw[line width=0.35pt] (-0.03,0) -- (-0.09,0.11) (-0.03,0) -- (-0.09,-0.11)
+      (0,0) -- (0.02,0.12) (0,0) -- (0.02,-0.12) (0.03,0) -- (0.10,0.10) (0.03,0) -- (0.10,-0.10)
+      (0.12,0.02) -- (0.2,0.07) (0.12,-0.02) -- (0.2,-0.07);
+    \fill (-0.15,0) ellipse (0.09 and 0.06);
+    \fill (0,0) ellipse (0.05 and 0.035);
+    \fill (0.1,0) circle (0.04);
+  },
+}
+
+% \enfeite[cor]: trilha de formigas no canto inferior direito (so estetica)
+\newcommand{\enfeite}[1][unifalEscuro!75]{%
+  \begin{tikzpicture}[remember picture, overlay]
+    \draw[unifalAmarelo, line width=0.7pt, dash pattern=on 1.2pt off 2.4pt,
+      decoration={markings,
+        mark=at position 0.18 with {\pic[color=#1, scale=1.3]{formiga};},
+        mark=at position 0.47 with {\pic[color=#1, scale=1.3]{formiga};},
+        mark=at position 0.62 with {\pic[color=#1, scale=1.3]{formiga};},
+        mark=at position 0.88 with {\pic[color=#1, scale=1.3]{formiga};}},
+      postaction={decorate}]
+      ([shift={(-7.0,0.35)}]current page.south east)
+        .. controls +(1.6,0.7) and +(-1.4,-0.6) .. ([shift={(-3.6,0.75)}]current page.south east)
+        .. controls +(1.4,0.6) and +(-0.3,-0.9) .. ([shift={(-0.55,2.3)}]current page.south east);
+  \end{tikzpicture}}
+
+% \enfeiteCapa: trilha na base da capa, sem encostar no logo
+\newcommand{\enfeiteCapa}{%
+  \begin{tikzpicture}[remember picture, overlay]
+    \draw[unifalAmarelo, line width=0.7pt, dash pattern=on 1.2pt off 2.4pt,
+      decoration={markings,
+        mark=at position 0.2 with {\pic[color=unifalEscuro!75, scale=1.3]{formiga};},
+        mark=at position 0.45 with {\pic[color=unifalEscuro!75, scale=1.3]{formiga};},
+        mark=at position 0.58 with {\pic[color=unifalEscuro!75, scale=1.3]{formiga};},
+        mark=at position 0.85 with {\pic[color=unifalEscuro!75, scale=1.3]{formiga};}},
+      postaction={decorate}]
+      ([shift={(-9.5,0.5)}]current page.south east)
+        .. controls +(1.6,0.6) and +(-1.4,-0.4) .. ([shift={(-6.0,0.7)}]current page.south east)
+        .. controls +(1.4,0.4) and +(-1.0,-0.2) .. ([shift={(-2.0,1.9)}]current page.south east);
+  \end{tikzpicture}}
+
+% \tresCaminhos{feromonio}{formigas}: cenario formigueiro -> comida (2 = caminho mais curto)
+\newcommand{\tresCaminhos}[2]{%
+  \begin{tikzpicture}[scale=0.62]
+    \def\camUm{(0.35,0.4) .. controls (-0.5,2.0) and (-0.2,3.3) .. (1.2,3.2) .. controls (3.5,3.0) and (5.0,3.7) .. (7.6,3.3)}
+    \def\camDois{(0.5,0.3) -- (7.6,3.0)}
+    \def\camTres{(0.55,0.05) .. controls (3.0,0.4) and (6.0,0.1) .. (6.8,0.5) .. controls (7.3,1.0) and (7.6,2.0) .. (7.8,2.85)}
+    #1
+    \draw[caminho] \camUm;
+    \draw[caminho] \camDois;
+    \draw[caminho] \camTres;
+    \node[font=\scriptsize\bfseries, text=unifalVermelho] at (3.6,3.8) {1};
+    \node[font=\scriptsize\bfseries, text=unifalVermelho] at (3.9,2.2) {2};
+    \node[font=\scriptsize\bfseries, text=unifalVermelho] at (3.9,-0.15) {3};
+    \node[ninho, font=\tiny, anchor=north east] at (0.6,0.1) {Formigueiro};
+    \node[ninho, font=\tiny, anchor=south west] at (7.5,3.0) {Comida};
+    #2
+  \end{tikzpicture}}
+
+\title{Otimização por Colônia de Formigas (ACO)}
+\subtitle{DCE770 -- Heurísticas e Metaheurísticas · Seminário}
+\date{30 de novembro de 2026}
+\author{Jeann Victor Batista \\ Nicolas Rodrigues Teixeira de Oliveira}
+\institute{Departamento de Ciência da Computação -- UNIFAL-MG}
+
+\begin{document}
+
+% ================================================================ CAPA
+\begin{frame}[plain, noframenumbering]
+  \titlepage
+  \enfeiteCapa
+\end{frame}
+
+\begin{frame}{Roteiro}
+  \begin{enumerate}
+    \setlength{\itemsep}{0.25em}
+    \item Motivação: formigas reais e o problema do caixeiro-viajante
+    \item O Ant System: construção e feromônio
+    \item Exemplo: ACS aplicado ao TSP
+    \item Limitações
+    \item Relação com a disciplina
+  \end{enumerate}
+  \enfeite
+\end{frame}
+
+% ================================================================ 1. MOTIVACAO
+\section{Motivação}
+
+\begin{frame}{De onde veio a ideia}
+  \begin{columns}[c]
+    \begin{column}{0.54\textwidth}
+      \begin{itemize}
+        \small
+        \setlength{\itemsep}{0.3em}
+        \item Marco Dorigo reparou que as formigas acabam achando o \alert{caminho mais curto} entre o formigueiro e a comida
+        \item Ao andar, elas soltam \alert{feromônio}, e tendem a seguir onde tem mais
+        \item No caminho curto a ida e a volta são mais rápidas, então ele recebe feromônio \alert{mais vezes}
+        \item O feromônio \alert{evapora}: trilha pouco usada some
+      \end{itemize}
+      \begin{block}{Estigmergia}
+        \small
+        Ninguém conversa com ninguém: a comunicação é \alert{indireta}, pelo próprio ambiente
+      \end{block}
+    \end{column}
+    \begin{column}{0.42\textwidth}
+      \centering
+      \begin{tikzpicture}[scale=1.0]
+        \node[ninho] (N) at (0,0) {Ninho};
+        \node[ninho] (C) at (4,0) {Comida};
+        \draw[fer=2.4pt] (N.north east) to[out=40, in=140] node[above, font=\scriptsize, text=unifalEscuro] {curto} (C.north west);
+        \draw[fer=0.6pt] (N.south east) to[out=-70, in=-110, looseness=1.6] node[below, font=\scriptsize, text=unifalEscuro] {longo} (C.south west);
+      \end{tikzpicture}
+      \fonte{Experimento da ponte dupla. Espessura = feromônio. \\ Goss et al. (1989); Ponto Ótimo (2017).}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+\begin{frame}{Da biologia à otimização}
+  \begin{itemize}
+    \item Dorigo (1992), Dorigo, Maniezzo e Colorni (1996): \alert{Ant System}
+    \item Primeiro problema: \alert{caixeiro-viajante} (TSP)
+      \[ \min \sum_{(i,j) \in \text{rota}} d_{ij}, \quad \text{rota = ciclo hamiltoniano no grafo completo} \]
+  \end{itemize}
+  \vspace{0.3em}
+  \centering
+  \small
+  \begin{tabular}{@{}ll@{}}
+    \toprule
+    Formigas reais & ACO \\
+    \midrule
+    Formiga & Agente que \alert{constrói} uma solução \\
+    Trilha & Aresta $(i,j)$ do grafo \\
+    Feromônio & Valor $\tau_{ij}$: memória coletiva \\
+    Caminho curto & Rota de menor custo \\
+    Evaporação & Esquecer escolhas antigas \\
+    \bottomrule
+  \end{tabular}
+\end{frame}
+
+\begin{frame}{Três caminhos, três formigas (1/2)}
+  \begin{columns}[T]
+    \begin{column}{0.49\textwidth}
+      \centering
+      \tresCaminhos{}{\path[formigas={0.12}] \camUm; \path[formigas={0.12}] \camDois; \path[formigas={0.12}] \camTres;}
+
+      \vspace{0.4em}
+      {\small\textbf{Fase 1:} sem feromônio}
+
+      {\footnotesize As três saem juntas, uma por caminho, na mesma velocidade.}
+    \end{column}
+    \begin{column}{0.49\textwidth}
+      \centering
+      \tresCaminhos{\path[ferpontos={0.12}{0.06}{0.95}] \camUm;
+                    \path[ferpontos={0.12}{0.06}{0.95}] \camDois;
+                    \path[ferpontos={0.12}{0.06}{0.95}] \camTres;}
+                   {\path[formigas={0.72}] \camUm; \path[formigas={0.2}] \camDois; \path[formigas={0.88}] \camTres;}
+
+      \vspace{0.4em}
+      {\small\textbf{Fase 2:} um pouco de feromônio em todos}
+
+      {\footnotesize Todas deixam rastro, mas a do caminho 2 (o mais curto) chega e \alert{volta primeiro}.}
+    \end{column}
+  \end{columns}
+  \fonte{Pontos amarelos = feromônio.}
+\end{frame}
+
+\begin{frame}{Três caminhos, três formigas (2/2)}
+  \begin{columns}[T]
+    \begin{column}{0.49\textwidth}
+      \centering
+      \tresCaminhos{\path[ferpontos={0.22}{0.1}{0.95}] \camUm;
+                    \path[ferpontos={0.04}{0.04}{0.96}] \camDois;
+                    \path[ferpontos={0.22}{0.1}{0.95}] \camTres;}
+                   {\path[formigas={0.25}] \camDois; \path[formigas={0.6}] \camDois;
+                    \path[formigas={0.85}] \camDois; \path[formigas={0.5}] \camTres;}
+
+      \vspace{0.4em}
+      {\small\textbf{Fase 3:} o caminho 2 se destaca}
+
+      {\footnotesize Mais formigas vão pelo 2 e reforçam o rastro; nos caminhos 1 e 3 o feromônio vai \alert{evaporando}.}
+    \end{column}
+    \begin{column}{0.49\textwidth}
+      \centering
+      \tresCaminhos{\path[ferpontos={0.04}{0.04}{0.96}] \camDois;}
+                   {\path[formigas={0.15}] \camDois; \path[formigas={0.38}] \camDois;
+                    \path[formigas={0.62}] \camDois; \path[formigas={0.86}] \camDois;}
+
+      \vspace{0.4em}
+      {\small\textbf{Fase 4:} só sobra o caminho 2}
+
+      {\footnotesize O rastro dos outros sumiu e \alert{todas} passam a usar o caminho mais curto.}
+    \end{column}
+  \end{columns}
+  \fonte{Pontos amarelos = feromônio.}
+\end{frame}
+
+% ================================================================ 2. ANT SYSTEM
+\section{O Ant System}
+
+\begin{frame}{Como a formiga escolhe o próximo ponto}
+  \begin{columns}[T]
+    \begin{column}{0.40\textwidth}
+      \small
+      Chance da formiga $k$, na cidade $i$, ir para $j$:
+      \vspace{-0.4em}
+      \[
+        p_{ij}^{k} = \frac{\tau_{ij}^{\alpha}\;\eta_{ij}^{\beta}}{\sum_{l \in \Nk} \tau_{il}^{\alpha}\;\eta_{il}^{\beta}}
+      \]
+      \noindent{\scriptsize
+      $\tau_{ij}$: feromônio na aresta (aprendido) \\[2pt]
+      $\eta_{ij} = 1/d_{ij}$: quanto mais perto, melhor \\[2pt]
+      $\alpha$, $\beta$: peso de cada um \\[2pt]
+      $\Nk$: cidades que $k$ ainda não visitou \par}
+      \vspace{0.3em}
+      \centering
+      \begin{tikzpicture}
+        % desenho fora de escala (como num grafo de aula): rota otima A-B-E-C-D-A no contorno
+        \foreach \c/\ang in {A/90, B/18, E/-54, C/-126, D/162} \coordinate (\c) at (\ang:1.2);
+        \tikzset{dist/.style={font=\scriptsize, text=unifalEscuro, fill=white, inner sep=0.8pt}}
+        % contorno: rotulo do lado de fora
+        \foreach \a/\b/\d in {A/B/3, B/E/7, E/C/4, C/D/6, D/A/5}
+          \draw[aresta] (\a) -- node[auto, font=\scriptsize, text=unifalEscuro, inner sep=1.5pt] {\d} (\b);
+        % diagonais: cada rotulo perto de um vertice diferente, longe dos cruzamentos
+        \foreach \a/\b/\d/\pos in {A/E/5/0.25, B/C/11/0.25, A/C/9/0.75, B/D/8/0.75, D/E/4/0.75}
+          \draw[aresta] (\a) -- node[pos=\pos, dist] {\d} (\b);
+        \foreach \c in {A,B,C,D,E} \node[cid] at (\c) {\c};
+      \end{tikzpicture}
+    \end{column}
+    \begin{column}{0.58\textwidth}
+      \centering
+      {\scriptsize\textbf{Tabela de probabilidades, 1ª iteração} ($\tau_0 = 0{,}1$, $\alpha = \beta = 1$)}
+      \vspace{0.15em}
+
+      \tiny
+      \renewcommand{\arraystretch}{0.85}
+      \setlength{\tabcolsep}{4pt}
+      \begin{tabular}{@{}clcccccr@{}}
+        \toprule
+        Formiga & Aresta & $d$ & $\tau$ & $\eta$ & $\tau\cdot\eta$ & $p$ & $p$ (\%) \\
+        \midrule
+        \multirow{4}{*}{\textbf{F1}} & A--B & 3 & 0,1 & 0,333 & 0,0333 & 0,395 & 39,5\% \\
+         & A--C & 9 & 0,1 & 0,111 & 0,0111 & 0,132 & 13,2\% \\
+         & A--D & 5 & 0,1 & 0,200 & 0,0200 & 0,237 & 23,7\% \\
+         & A--E & 5 & 0,1 & 0,200 & 0,0200 & 0,237 & 23,7\% \\
+        \addlinespace[2pt]
+        \multirow{4}{*}{\textbf{F2}} & B--A & 3 & 0,1 & 0,333 & 0,0333 & 0,482 & 48,2\% \\
+         & B--C & 11 & 0,1 & 0,091 & 0,0091 & 0,131 & 13,1\% \\
+         & B--D & 8 & 0,1 & 0,125 & 0,0125 & 0,181 & 18,1\% \\
+         & B--E & 7 & 0,1 & 0,143 & 0,0143 & 0,206 & 20,6\% \\
+        \addlinespace[2pt]
+        \multirow{4}{*}{\textbf{F3}} & C--A & 9 & 0,1 & 0,111 & 0,0111 & 0,180 & 18,0\% \\
+         & C--B & 11 & 0,1 & 0,091 & 0,0091 & 0,147 & 14,7\% \\
+         & C--D & 6 & 0,1 & 0,167 & 0,0167 & 0,269 & 26,9\% \\
+         & C--E & 4 & 0,1 & 0,250 & 0,0250 & 0,404 & 40,4\% \\
+        \addlinespace[2pt]
+        \multirow{4}{*}{\textbf{F4}} & D--A & 5 & 0,1 & 0,200 & 0,0200 & 0,270 & 27,0\% \\
+         & D--B & 8 & 0,1 & 0,125 & 0,0125 & 0,169 & 16,9\% \\
+         & D--C & 6 & 0,1 & 0,167 & 0,0167 & 0,225 & 22,5\% \\
+         & D--E & 4 & 0,1 & 0,250 & 0,0250 & 0,337 & 33,7\% \\
+        \addlinespace[2pt]
+        \multirow{4}{*}{\textbf{F5}} & E--A & 5 & 0,1 & 0,200 & 0,0200 & 0,237 & 23,7\% \\
+         & E--B & 7 & 0,1 & 0,143 & 0,0143 & 0,169 & 16,9\% \\
+         & E--C & 4 & 0,1 & 0,250 & 0,0250 & 0,297 & 29,7\% \\
+         & E--D & 4 & 0,1 & 0,250 & 0,0250 & 0,297 & 29,7\% \\
+        \bottomrule
+      \end{tabular}
+      \fonte{Cada formiga começa numa cidade (F1 em A, F2 em B, ...). $p$ = $\tau\cdot\eta$ dividido pela soma do grupo.}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+\begin{frame}{Sorteando o próximo ponto}
+  \begin{columns}[c]
+    \begin{column}{0.36\textwidth}
+      \centering
+      \begin{tikzpicture}[scale=0.85]
+        \fill[unifalAzul]     (0,0) -- (90:1.2) arc (90:-52.2:1.2) -- cycle;
+        \fill[unifalAzul!60]  (0,0) -- (-52.2:1.2) arc (-52.2:-137.5:1.2) -- cycle;
+        \fill[unifalAzul!30]  (0,0) -- (-137.5:1.2) arc (-137.5:-222.8:1.2) -- cycle;
+        \fill[unifalCinza!45] (0,0) -- (-222.8:1.2) arc (-222.8:-270:1.2) -- cycle;
+        \draw[white, line width=1pt] (0,0) -- (90:1.2) (0,0) -- (-52.2:1.2) (0,0) -- (-137.5:1.2) (0,0) -- (-222.8:1.2);
+        \draw[-{Stealth}, unifalVermelho, line width=1pt] (0,0) -- (40:1.0);
+        \fill[unifalEscuro] (0,0) circle (0.06);
+        \node[font=\scriptsize, text=unifalAzul, anchor=west]     at (19:1.3)   {B: 39,5\%};
+        \node[font=\scriptsize, text=unifalEscuro, anchor=north]  at (-95:1.3)  {D: 23,7\%};
+        \node[font=\scriptsize, text=unifalEscuro, anchor=east]   at (180:1.3)  {E: 23,7\%};
+        \node[font=\scriptsize, text=unifalEscuro, anchor=south east] at (114:1.25) {C: 13,2\%};
+      \end{tikzpicture}
+    \end{column}
+    \begin{column}{0.60\textwidth}
+      \begin{block}{Roleta}
+        \small
+        Cada cidade vira uma fatia do tamanho da sua chance. Sorteia, a formiga vai para onde parou e a roleta é refeita só com quem falta visitar.
+      \end{block}
+      \begin{itemize}
+        \footnotesize
+        \item O Ant System só diz que a escolha é \alert{proporcional} a essas chances; a roleta é o jeito mais comum de fazer esse sorteio
+        \item Há outras regras: o ACS, com probabilidade $q_0$, pega direto a cidade de maior $\tau\cdot\eta$; e dá para sortear só entre as mais próximas (lista de candidatos)
+      \end{itemize}
+    \end{column}
+  \end{columns}
+  \vspace{-0.5em}
+  \centering
+  \footnotesize
+  Repetindo até fechar a rota, a 1ª iteração (uma formiga saindo de cada cidade) deu: \\[0.3em]
+  \begin{tabular}{@{}llllll@{}}
+    \toprule
+    & F1 & F2 & F3 & F4 & F5 \\
+    \midrule
+    Rota & A-E-B-D-C-A & B-C-A-E-D-B & C-D-E-B-A-C & D-C-E-B-A-D & E-A-D-B-C-E \\
+    $L_k$ & 35 & 37 & 29 & \textcolor{unifalAzul}{\textbf{25}} & 33 \\
+    \bottomrule
+  \end{tabular}
+\end{frame}
+
+\begin{frame}{Depósito e evaporação}
+  \centering
+  \small
+  \begin{tabular}{@{}c@{\hspace{2.5em}}c@{}}
+    \textbf{Depósito} da formiga $k$ & \textbf{Atualização} no fim da iteração \\[0.2em]
+    $\displaystyle \Delta\tau_{ij}^{k} = \frac{Q}{L_k}$ & $\displaystyle \tau_{ij} \leftarrow (1 - \rho)\,\tau_{ij} + \textstyle\sum_{k} \Delta\tau_{ij}^{k}$
+  \end{tabular}
+  \vspace{0.2em}
+
+  {\scriptsize\textbf{Tabela de atualização do feromônio, fim da 1ª iteração} ($\rho = 0{,}5$, $Q = 1$, $\tau_0 = 0{,}1$)}
+  \vspace{0.1em}
+
+  \scriptsize
+  \renewcommand{\arraystretch}{0.82}
+  \begin{tabular}{@{}lcccccc>{\bfseries}c@{}}
+    \toprule
+    Aresta & $(1-\rho)\,\tau$ & F1 & F2 & F3 & F4 & F5 & \textnormal{Total} \\
+    \textnormal{\tiny$L_k$ da formiga} & & \tiny 35 & \tiny 37 & \tiny 29 & \tiny 25 & \tiny 33 & \\
+    \midrule
+    A--B & 0,050 &       &       & 0,034 & 0,040 &       & 0,124 \\
+    A--C & 0,050 & 0,029 & 0,027 & 0,034 &       &       & \textcolor{unifalVermelho}{0,140} \\
+    A--D & 0,050 &       &       &       & 0,040 & 0,030 & 0,120 \\
+    A--E & 0,050 & 0,029 & 0,027 &       &       & 0,030 & 0,136 \\
+    B--C & 0,050 &       & 0,027 &       &       & 0,030 & 0,107 \\
+    B--D & 0,050 & 0,029 & 0,027 &       &       & 0,030 & 0,136 \\
+    B--E & 0,050 & 0,029 &       & 0,034 & 0,040 &       & 0,153 \\
+    C--D & 0,050 & 0,029 &       & 0,034 & 0,040 &       & 0,153 \\
+    C--E & 0,050 &       &       &       & 0,040 & 0,030 & 0,120 \\
+    D--E & 0,050 &       & 0,027 & 0,034 &       &       & 0,112 \\
+    \bottomrule
+  \end{tabular}
+  \vspace{0.2em}
+
+  {\scriptsize F1 a F5: $Q/L_k$ nas arestas que a formiga usou. A--C é longa ($d = 9$), mas ganhou \alert{mais} feromônio que A--B ($d = 3$): três formigas passaram por ela. Depois, quase ninguém a usa e ela evapora até 0,007.\par}
+\end{frame}
+
+\begin{frame}{Atualização do feromônio iteração a iteração (1/2)}
+  \centering
+      \begin{minipage}[t]{0.32\textwidth}
+        \centering
+        {\small\textbf{Iteração 1}}\\[-0.1em]
+        {\scriptsize $L_k$: 35, 37, 29, 25, 33}\\[0.2em]
+        \scriptsize
+        \setlength{\tabcolsep}{3.5pt}
+        \begin{tabular}{@{}lccc@{}}
+          \toprule
+          Aresta & $(1-\rho)\tau$ & $\sum\Delta\tau$ & $\tau$ novo \\
+          \midrule
+          \textcolor{unifalAzul}{\textbf{A--B}} & 0,050 & 0,074 & \textbf{0,124} \\
+          A--C & 0,050 & 0,090 & 0,140 \\
+          \textcolor{unifalAzul}{\textbf{A--D}} & 0,050 & 0,070 & \textbf{0,120} \\
+          A--E & 0,050 & 0,086 & 0,136 \\
+          B--C & 0,050 & 0,057 & 0,107 \\
+          B--D & 0,050 & 0,086 & 0,136 \\
+          \textcolor{unifalAzul}{\textbf{B--E}} & 0,050 & 0,103 & \textbf{0,153} \\
+          \textcolor{unifalAzul}{\textbf{C--D}} & 0,050 & 0,103 & \textbf{0,153} \\
+          \textcolor{unifalAzul}{\textbf{C--E}} & 0,050 & 0,070 & \textbf{0,120} \\
+          D--E & 0,050 & 0,062 & 0,112 \\
+          \bottomrule
+        \end{tabular}
+      \end{minipage}\hfill
+      \begin{minipage}[t]{0.32\textwidth}
+        \centering
+        {\small\textbf{Iteração 2}}\\[-0.1em]
+        {\scriptsize $L_k$: 25, 34, 29, 29, 26}\\[0.2em]
+        \scriptsize
+        \setlength{\tabcolsep}{3.5pt}
+        \begin{tabular}{@{}lccc@{}}
+          \toprule
+          Aresta & $(1-\rho)\tau$ & $\sum\Delta\tau$ & $\tau$ novo \\
+          \midrule
+          \textcolor{unifalAzul}{\textbf{A--B}} & 0,062 & 0,147 & \textbf{0,210} \\
+          A--C & 0,070 & 0,034 & 0,105 \\
+          \textcolor{unifalAzul}{\textbf{A--D}} & 0,060 & 0,069 & \textbf{0,130} \\
+          A--E & 0,068 & 0,102 & 0,170 \\
+          B--C & 0,054 & 0,064 & 0,118 \\
+          B--D & 0,068 & 0,038 & 0,106 \\
+          \textcolor{unifalAzul}{\textbf{B--E}} & 0,077 & 0,104 & \textbf{0,180} \\
+          \textcolor{unifalAzul}{\textbf{C--D}} & 0,077 & 0,177 & \textbf{0,253} \\
+          \textcolor{unifalAzul}{\textbf{C--E}} & 0,060 & 0,078 & \textbf{0,139} \\
+          D--E & 0,056 & 0,069 & 0,125 \\
+          \bottomrule
+        \end{tabular}
+      \end{minipage}\hfill
+      \begin{minipage}[t]{0.32\textwidth}
+        \centering
+        {\small\textbf{Iteração 3}}\\[-0.1em]
+        {\scriptsize $L_k$: 29, 25, 25, 27, 25}\\[0.2em]
+        \scriptsize
+        \setlength{\tabcolsep}{3.5pt}
+        \begin{tabular}{@{}lccc@{}}
+          \toprule
+          Aresta & $(1-\rho)\tau$ & $\sum\Delta\tau$ & $\tau$ novo \\
+          \midrule
+          \textcolor{unifalAzul}{\textbf{A--B}} & 0,105 & 0,192 & \textbf{0,296} \\
+          A--C & 0,052 & -- & 0,052 \\
+          \textcolor{unifalAzul}{\textbf{A--D}} & 0,065 & 0,157 & \textbf{0,222} \\
+          A--E & 0,085 & 0,034 & 0,120 \\
+          B--C & 0,059 & 0,072 & 0,130 \\
+          B--D & 0,053 & -- & 0,053 \\
+          \textcolor{unifalAzul}{\textbf{B--E}} & 0,090 & 0,120 & \textbf{0,210} \\
+          \textcolor{unifalAzul}{\textbf{C--D}} & 0,127 & 0,154 & \textbf{0,281} \\
+          \textcolor{unifalAzul}{\textbf{C--E}} & 0,069 & 0,157 & \textbf{0,226} \\
+          D--E & 0,062 & 0,072 & 0,134 \\
+          \bottomrule
+        \end{tabular}
+      \end{minipage}
+  \fonte{Em azul, as arestas da rota ótima (A-B-E-C-D-A). $\rho = 0{,}5$, $Q = 1$. Valores arredondados para 3 casas.}
+  {\footnotesize Arestas \textcolor{unifalAzul}{azuis}: recebem depósito e crescem. As outras só evaporam (``--'' = ninguém passou).\par}
+\end{frame}
+
+\begin{frame}{Atualização do feromônio iteração a iteração (2/2)}
+  \centering
+      \begin{minipage}[t]{0.32\textwidth}
+        \centering
+        {\small\textbf{Iteração 4}}\\[-0.1em]
+        {\scriptsize $L_k$: 25, 25, 26, 25, 25}\\[0.2em]
+        \scriptsize
+        \setlength{\tabcolsep}{3.5pt}
+        \begin{tabular}{@{}lccc@{}}
+          \toprule
+          Aresta & $(1-\rho)\tau$ & $\sum\Delta\tau$ & $\tau$ novo \\
+          \midrule
+          \textcolor{unifalAzul}{\textbf{A--B}} & 0,148 & 0,198 & \textbf{0,347} \\
+          A--C & 0,026 & -- & 0,026 \\
+          \textcolor{unifalAzul}{\textbf{A--D}} & 0,111 & 0,160 & \textbf{0,271} \\
+          A--E & 0,060 & 0,038 & 0,098 \\
+          B--C & 0,065 & -- & 0,065 \\
+          B--D & 0,027 & 0,038 & 0,065 \\
+          \textcolor{unifalAzul}{\textbf{B--E}} & 0,105 & 0,160 & \textbf{0,265} \\
+          \textcolor{unifalAzul}{\textbf{C--D}} & 0,141 & 0,198 & \textbf{0,339} \\
+          \textcolor{unifalAzul}{\textbf{C--E}} & 0,113 & 0,198 & \textbf{0,312} \\
+          D--E & 0,067 & -- & 0,067 \\
+          \bottomrule
+        \end{tabular}
+      \end{minipage}\hfill
+      \begin{minipage}[t]{0.32\textwidth}
+        \centering
+        {\small\textbf{Iteração 5}}\\[-0.1em]
+        {\scriptsize $L_k$: 25, 25, 25, 25, 25}\\[0.2em]
+        \scriptsize
+        \setlength{\tabcolsep}{3.5pt}
+        \begin{tabular}{@{}lccc@{}}
+          \toprule
+          Aresta & $(1-\rho)\tau$ & $\sum\Delta\tau$ & $\tau$ novo \\
+          \midrule
+          \textcolor{unifalAzul}{\textbf{A--B}} & 0,173 & 0,200 & \textbf{0,373} \\
+          A--C & 0,013 & -- & 0,013 \\
+          \textcolor{unifalAzul}{\textbf{A--D}} & 0,135 & 0,200 & \textbf{0,335} \\
+          A--E & 0,049 & -- & 0,049 \\
+          B--C & 0,033 & -- & 0,033 \\
+          B--D & 0,033 & -- & 0,033 \\
+          \textcolor{unifalAzul}{\textbf{B--E}} & 0,133 & 0,200 & \textbf{0,333} \\
+          \textcolor{unifalAzul}{\textbf{C--D}} & 0,170 & 0,200 & \textbf{0,370} \\
+          \textcolor{unifalAzul}{\textbf{C--E}} & 0,156 & 0,200 & \textbf{0,356} \\
+          D--E & 0,033 & -- & 0,033 \\
+          \bottomrule
+        \end{tabular}
+      \end{minipage}\hfill
+      \begin{minipage}[t]{0.32\textwidth}
+        \centering
+        {\small\textbf{Iteração 6}}\\[-0.1em]
+        {\scriptsize $L_k$: 25, 25, 25, 25, 25}\\[0.2em]
+        \scriptsize
+        \setlength{\tabcolsep}{3.5pt}
+        \begin{tabular}{@{}lccc@{}}
+          \toprule
+          Aresta & $(1-\rho)\tau$ & $\sum\Delta\tau$ & $\tau$ novo \\
+          \midrule
+          \textcolor{unifalAzul}{\textbf{A--B}} & 0,187 & 0,200 & \textbf{0,387} \\
+          A--C & 0,007 & -- & 0,007 \\
+          \textcolor{unifalAzul}{\textbf{A--D}} & 0,168 & 0,200 & \textbf{0,368} \\
+          A--E & 0,025 & -- & 0,025 \\
+          B--C & 0,016 & -- & 0,016 \\
+          B--D & 0,016 & -- & 0,016 \\
+          \textcolor{unifalAzul}{\textbf{B--E}} & 0,166 & 0,200 & \textbf{0,366} \\
+          \textcolor{unifalAzul}{\textbf{C--D}} & 0,185 & 0,200 & \textbf{0,385} \\
+          \textcolor{unifalAzul}{\textbf{C--E}} & 0,178 & 0,200 & \textbf{0,378} \\
+          D--E & 0,017 & -- & 0,017 \\
+          \bottomrule
+        \end{tabular}
+      \end{minipage}
+  \fonte{Em azul, as arestas da rota ótima (A-B-E-C-D-A). $\rho = 0{,}5$, $Q = 1$. Valores arredondados para 3 casas.}
+  {\footnotesize Arestas \textcolor{unifalAzul}{azuis}: recebem depósito e crescem. As outras só evaporam (``--'' = ninguém passou).\par}
+\end{frame}
+
+
+\begin{frame}{Iteração a iteração}
+  \begin{columns}[T]
+    \begin{column}{0.50\textwidth}
+      \centering
+      \footnotesize
+      Comprimento da rota de cada formiga \\[0.3em]
+      \begin{tabular}{@{}cccccc|c@{}}
+        \toprule
+        It. & F1 & F2 & F3 & F4 & F5 & na ótima \\
+        \midrule
+        1 & 35 & 37 & 29 & \textcolor{unifalAzul}{\textbf{25}} & 33 & 1 \\
+        2 & \textcolor{unifalAzul}{\textbf{25}} & 34 & 29 & 29 & 26 & 1 \\
+        3 & 29 & \textcolor{unifalAzul}{\textbf{25}} & \textcolor{unifalAzul}{\textbf{25}} & 27 & \textcolor{unifalAzul}{\textbf{25}} & 3 \\
+        4 & \textcolor{unifalAzul}{\textbf{25}} & \textcolor{unifalAzul}{\textbf{25}} & 26 & \textcolor{unifalAzul}{\textbf{25}} & \textcolor{unifalAzul}{\textbf{25}} & 4 \\
+        5 & \textcolor{unifalAzul}{\textbf{25}} & \textcolor{unifalAzul}{\textbf{25}} & \textcolor{unifalAzul}{\textbf{25}} & \textcolor{unifalAzul}{\textbf{25}} & \textcolor{unifalAzul}{\textbf{25}} & 5 \\
+        6 & \textcolor{unifalAzul}{\textbf{25}} & \textcolor{unifalAzul}{\textbf{25}} & \textcolor{unifalAzul}{\textbf{25}} & \textcolor{unifalAzul}{\textbf{25}} & \textcolor{unifalAzul}{\textbf{25}} & 5 \\
+        \bottomrule
+      \end{tabular}
+    \end{column}
+    \begin{column}{0.46\textwidth}
+      \centering
+      \footnotesize
+      Chance da formiga em A ir para cada cidade \\[0.3em]
+      \begin{tabular}{@{}crrrr@{}}
+        \toprule
+        It. & B & C & D & E \\
+        \midrule
+        1 & 39,5\% & 13,2\% & 23,7\% & 23,7\% \\
+        2 & 38,3\% & 14,4\% & 22,2\% & 25,1\% \\
+        3 & 49,4\% &  8,2\% & 18,3\% & 24,1\% \\
+        4 & 57,1\% &  3,4\% & 25,7\% & 13,8\% \\
+        5 & 60,1\% &  1,5\% & 28,2\% & 10,2\% \\
+        6 & \textbf{61,4\%} & 0,7\% & \textbf{33,1\%} & 4,8\% \\
+        \bottomrule
+      \end{tabular}
+    \end{column}
+  \end{columns}
+  \vspace{0.6em}
+  \begin{itemize}
+    \small
+    \item Rota ótima: \alert{A-B-E-C-D-A}, com 25. As formigas vão convergindo para ela aos poucos
+    \item Saindo de A, só B e D ganham chance: são as duas arestas de A que estão na rota ótima
+  \end{itemize}
+\end{frame}
+
+\begin{frame}{O feromônio ao longo das iterações}
+  \centering
+  \input{figuras/feromonio_exemplo.tex}%
+  \fonte{$\alpha = \beta = 1$, $\rho = 0{,}5$, $\tau_0 = 0{,}1$, $Q = 1$. Cor e espessura proporcionais a $\tau_{ij}$.}
+  \begin{itemize}
+    \small
+    \item As arestas da rota ótima vão escurecendo; as outras evaporam até quase sumir
+    \item Da 5ª iteração em diante, todas as formigas fazem a mesma rota
+    \item Com muitas cidades isso pode nunca acontecer, então se fixa um \alert{limite de iterações}
+  \end{itemize}
+\end{frame}
+
+\begin{frame}{Pseudocódigo do ACO}
+  \vspace{-0.3em}
+  \begin{algorithm}[H]
+    \caption{Ant Colony Optimization (esquema geral)}
+    \Entrada{grafo de construção, $m$, $\alpha$, $\beta$, $\rho$, $\tau_0$}
+    $\tau_{ij} \leftarrow \tau_0$ para toda aresta; $s^{*} \leftarrow \varnothing$\;
+    \While{critério de parada não atingido}{
+      \For{$k \leftarrow 1$ \KwTo $m$}{
+        $s_k \leftarrow$ construir solução com a regra de transição\;
+      }
+      Aplicar busca local às soluções $s_k$ \tcp*{opcional}
+      Atualizar $s^{*}$ com a melhor $s_k$\;
+      Evaporar e depositar feromônio\;
+    }
+    \KwRet{$s^{*}$}\;
+  \end{algorithm}
+\end{frame}
+
+% ================================================================ 5. EXEMPLO
+\section{Exemplo de aplicação}
+
+\begin{frame}{Dorigo e Gambardella (1997): ACS para o TSP}
+  \begin{itemize}
+    \item Artigo que propõe o \alert{Ant Colony System} e testa no caixeiro-viajante
+    \item Escolhemos esse artigo porque é dos próprios criadores do método e compara o ACO com outras metaheurísticas
+    \item Três blocos de experimentos:
+      \begin{itemize}
+        \item instâncias de 50 a 100 cidades, contra GA, programação evolutiva (EP) e recozimento simulado (SA)
+        \item instâncias de 198 a 1577 cidades da TSPLIB, com lista de candidatos
+        \item versão híbrida \alert{ACS-3-opt}, contra o GA vencedor de uma competição de TSP
+      \end{itemize}
+    \item Parâmetros: $m = 10$ formigas, $\beta = 2$, $q_0 = 0{,}9$, $\rho = 0{,}1$, $\tau_0 = (n \cdot L_{nn})^{-1}$
+  \end{itemize}
+  \fonte{Dorigo, M.; Gambardella, L. M. \emph{IEEE Trans. Evolutionary Computation}, 1(1), 53--66, 1997.}
+\end{frame}
+
+\begin{frame}{Resultados: ACS contra outras metaheurísticas}
+  \centering
+  \small
+  \begin{tabular}{@{}lrrrrr@{}}
+    \toprule
+    Instância & ACS & GA & EP & SA & Ótimo \\
+    \midrule
+    Eil50 (50 cidades) & \textbf{425} & 428 & 426 & 443 & 425 \\
+    \quad {\scriptsize rotas geradas} & {\scriptsize 1.830} & {\scriptsize 25.000} & {\scriptsize 100.000} & {\scriptsize 68.512} & \\
+    Eil75 (75 cidades) & \textbf{535} & 545 & 542 & 580 & 535 \\
+    \quad {\scriptsize rotas geradas} & {\scriptsize 3.480} & {\scriptsize 80.000} & {\scriptsize 325.000} & {\scriptsize 173.250} & \\
+    KroA100 (100 cidades) & \textbf{21.282} & 21.761 & -- & -- & 21.282 \\
+    \quad {\scriptsize rotas geradas} & {\scriptsize 4.820} & {\scriptsize 103.000} & & & \\
+    \bottomrule
+  \end{tabular}
+  \fonte{Melhor comprimento inteiro de rota em 15 execuções do ACS. Adaptado de Dorigo e Gambardella (1997), Tabela III.}
+  \vspace{0.2em}
+  \begin{itemize}
+    \small
+    \item ACS chega ao \alert{ótimo} nas três instâncias
+    \item E precisa de \alert{muito menos} rotas geradas para chegar ao melhor resultado
+  \end{itemize}
+\end{frame}
+
+\begin{frame}{Resultados: instâncias maiores e busca local}
+  \centering
+  \small
+  \begin{tabular}{@{}lrrrr@{}}
+    \toprule
+    & \multicolumn{1}{c}{ACS} & \multicolumn{1}{c}{ACS-3-opt} & \multicolumn{2}{c}{ACS-3-opt versus STSP-GA: tempo médio (s)} \\
+    \cmidrule(lr){2-2}\cmidrule(lr){3-3}\cmidrule(l){4-5}
+    Instância & erro & erro médio & ACS-3-opt & STSP-GA (erro médio) \\
+    \midrule
+    d198 & 0,68\% & 0,01\% & 238 & 253 \ (0,00\%) \\
+    att532 & 1,67\% & 0,11\% & 810 & 11.780 \ (0,03\%) \\
+    rat783 & 2,37\% & 0,36\% & 1.280 & 21.210 \ (0,01\%) \\
+    \bottomrule
+  \end{tabular}
+  \fonte{Erro relativo ao ótimo. ACS: melhor de 15 execuções; ACS-3-opt e STSP-GA: média de 10. Máquinas diferentes. \\ Adaptado de Dorigo e Gambardella (1997), Tabelas IV, VII e VIII.}
+  \vspace{0.2em}
+  \begin{itemize}
+    \small
+    \item Sem busca local, o erro \alert{cresce} com o tamanho da instância
+    \item Com 3-opt, o erro cai para menos de 0,4\%
+    \item O GA especializado ainda acha rotas \alert{melhores}; o ACS-3-opt é mais rápido
+  \end{itemize}
+\end{frame}
+
+\begin{frame}{O ACO fora do artigo}
+  \begin{columns}[T]
+    \begin{column}{0.56\textwidth}
+      \begin{block}{AntRoute: entregas de supermercado}
+        \small
+        \begin{itemize}
+          \item Da \alert{AntOptima}, empresa nascida no IDSIA, o instituto suíço de Gambardella
+          \item Baseado no ACS; roteiriza os caminhões da \alert{Migros}, maior rede de supermercados da Suíça
+          \item Também usado pela Pina Petroli (óleo combustível)
+        \end{itemize}
+      \end{block}
+      \fonte{Rizzoli et al. (2007).}
+    \end{column}
+    \begin{column}{0.40\textwidth}
+      \begin{block}{AntNet: redes}
+        \small
+        Formigas são pacotes que percorrem a rede e atualizam as tabelas de roteamento
+      \end{block}
+      \fonte{Di Caro e Dorigo (1998).}
+      \vspace{0.3em}
+      {\small Também aparece em escalonamento, alocação (QAP) e bioinformática.}
+    \end{column}
+  \end{columns}
+  \vspace{0.3em}
+  \begin{block}{Ponto em comum}
+    Problemas em que a solução pode ser \alert{construída componente a componente}.
+  \end{block}
+\end{frame}
+
+\begin{frame}{Limitações}
+  \begin{columns}[T]
+    \begin{column}{0.48\textwidth}
+      \begin{block}{Do estudo de Dorigo e Gambardella}
+        \small
+        \begin{itemize}
+          \item Compara o \alert{melhor} resultado, não a mediana e a dispersão
+          \item Números dos outros métodos vêm de outros artigos
+          \item Tempos medidos em máquinas diferentes, sem orçamento comum
+          \item Instâncias pequenas para os padrões de hoje
+        \end{itemize}
+      \end{block}
+    \end{column}
+    \begin{column}{0.48\textwidth}
+      \begin{block}{Do ACO em geral}
+        \small
+        \begin{itemize}
+          \item Muitos parâmetros ($\alpha$, $\beta$, $\rho$, $m$, $q_0$); dá para ajustar com \alert{irace}
+          \item \alert{Estagnação}: o feromônio concentra e a busca para de explorar
+          \item Sem busca local, perde qualidade em instâncias grandes
+          \item Pensado para problemas \alert{combinatórios}; contínuos exigem adaptações
+        \end{itemize}
+      \end{block}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+% ================================================================ 4. RELACAO COM A DISCIPLINA
+\section{Relação com a disciplina}
+
+\begin{frame}{O que a gente já tinha visto}
+  \centering
+  \footnotesize
+  \begin{tabular}{@{}ll@{}}
+    \toprule
+    Na disciplina & No ACO \\
+    \midrule
+    Conjunto candidato e função de seleção & cidades não visitadas; regra de transição \\
+    Gulosidade $r$ na construção aleatorizada & o $q_0$ do ACS \\
+    Busca local (2-opt) & aplicada às rotas das formigas \\
+    Roleta no algoritmo genético & roleta na escolha da próxima cidade \\
+    Inteligência de enxame (PSO) & troca de informação pelo feromônio \\
+    \bottomrule
+  \end{tabular}
+\end{frame}
+
+\begin{frame}{Referências}
+  \tiny
+  \begin{itemize}
+    \setlength{\itemsep}{0.3em}
+    \item DI CARO, G.; DORIGO, M. AntNet: distributed stigmergetic control for communications networks. \emph{Journal of Artificial Intelligence Research}, v. 9, p. 317--365, 1998.
+    \item DORIGO, M. \emph{Optimization, learning and natural algorithms}. 1992. Tese (Doutorado) -- Politecnico di Milano, Milão, 1992.
+    \item DORIGO, M.; GAMBARDELLA, L. M. Ant colony system: a cooperative learning approach to the traveling salesman problem. \emph{IEEE Transactions on Evolutionary Computation}, v. 1, n. 1, p. 53--66, 1997.
+    \item DORIGO, M.; MANIEZZO, V.; COLORNI, A. Ant system: optimization by a colony of cooperating agents. \emph{IEEE Transactions on Systems, Man, and Cybernetics, Part B}, v. 26, n. 1, p. 29--41, 1996.
+    \item GOSS, S. et al. Self-organized shortcuts in the Argentine ant. \emph{Naturwissenschaften}, v. 76, p. 579--581, 1989.
+    \item PONTO ÓTIMO. Algoritmo Colônia de Formigas -- Aplicado ao Problema do Caixeiro Viajante. YouTube, 2017. Disponível em: \url{https://youtu.be/sDBe6R0axAY}. Acesso em: 17 nov. 2026.
+    \item RIZZOLI, A. E. et al. Ant colony optimization for real-world vehicle routing problems. \emph{Swarm Intelligence}, v. 1, n. 2, p. 135--151, 2007.
+  \end{itemize}
+\end{frame}
+
+{\setbeamercolor{background canvas}{bg=unifalEscuro}
+\begin{frame}[plain, noframenumbering]
+  \centering\vfill
+  {\color{white}\large OBRIGADO!\par}
+  \vspace{0.5em}
+  {\color{unifalClaro}\small Perguntas?\par}
+  \vfill
+  \enfeite[unifalClaro]
+\end{frame}}
+
+\end{document}

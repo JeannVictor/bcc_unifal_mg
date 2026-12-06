@@ -1,21 +1,14 @@
 # Empreendedorismo em Informática
 
-Materiais acadêmicos de **Empreendedorismo em Informática**.
+> 5º período · 2026/1
 
-- **Período:** 5º período
-- **Semestre cursado:** 2026/1
-- **Situação do período:** concluído
-- **Arquivos catalogados:** 7
-
-## Livro da disciplina
-
-- [livro_empreendedorismo_em_informatica.pdf](livro/livro_empreendedorismo_em_informatica.pdf)
+Como transformar uma ideia em um negócio de tecnologia. A disciplina parte do histórico e dos fundamentos do empreendedorismo, passa pela identificação de oportunidades na economia digital, ensina a montar plano de negócio e plano de marketing, analisa a viabilidade financeira (payback e indicadores de atratividade) e apresenta a metodologia **Lean Startup** e o *Customer Development*.
 
 ## Organização
 
-| Categoria | Descrição | Arquivos |
-|---|---|---:|
-| [livro/](livro/) | Livro autoral ou material editorial consolidado da disciplina. | 5 |
-| [trabalhos/](trabalhos/) | Trabalhos, relatórios e entregas da disciplina. | 2 |
+| Pasta | Conteúdo |
+|---|---|
+| [livro/](livro/) | **Livro autoral** escrito a partir das aulas (PDF, Markdown e LaTeX). Os capítulos seguem a ordem do curso: processo empreendedor, oportunidades, transformação digital, plano de negócio, payback, marketing (4 Ps e digital), funil de clientes e Lean Startup. |
+| [trabalhos/trabalho_final/](trabalhos/trabalho_final/) | Trabalho "Ideias Empreendedoras" (aprendizagem baseada em projetos): enunciado e relatório do grupo, apresentado em seminário. |
 
-[Voltar para 5º período](../README.md)
+[← 5º período](../README.md)

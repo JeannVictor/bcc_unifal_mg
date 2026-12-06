@@ -1,0 +1,20 @@
+p, ul {
+  border: 2px solid rebeccapurple;
+}
+
+ span,li {
+  border: 2px solid blue;
+}
+ 
+
+ul {
+  /* inline-flex: The element behaves like an inline element and lays out its content according to the flexbox model. */
+
+  display: inline-flex;
+  list-style: none;
+  padding: 0;
+}  
+
+.inline {
+  display: block;
+} 

@@ -1,0 +1,11 @@
+simulacao_mmc
+simulacao_mmc_rand
+simulacao_v3
+__pycache__/
+*.aux
+*.log
+*.out
+*.toc
+*.synctex.gz
+*.fls
+*.fdb_latexmk

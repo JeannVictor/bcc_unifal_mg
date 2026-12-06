@@ -1,6 +1,6 @@
 # Um algoritmo de reparo para soluções do problema do caminho mais longo
 
-Seja o problema do caminho mais longo como definido no material anexo e disponível em [caminho_mais_longo.pdf](caminhomaislongo.pdf). Para esta atividade (e para as demais), considere o caminho mais longo entre quaisquer par de vértices do grafo.
+Seja o problema do caminho mais longo como definido no material anexo e disponível em [caminho_mais_longo.pdf](caminho_mais_longo.pdf). Para esta atividade (e para as demais), considere o caminho mais longo entre quaisquer par de vértices do grafo.
 
 O objetivo desta atividade prática é desenvolver
  - Um algoritmo que verifica se uma solução é válida ou não 

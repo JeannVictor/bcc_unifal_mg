@@ -1,4 +1,4 @@
-#include "ProjGameofTrones.h"
+#include "proj_gameof_trones.h"
 
 /*
 Calcula a centralidade de betwenness de cada vértice do grafo.

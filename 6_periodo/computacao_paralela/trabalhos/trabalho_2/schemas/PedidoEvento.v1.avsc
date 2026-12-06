@@ -1,0 +1,16 @@
+{
+  "type": "record",
+  "name": "PedidoEvento",
+  "namespace": "br.unifal.dce540",
+  "doc": "Evento de pedido. Usado nos topicos pedidos-validados, pedidos-confirmados e pedidos-recusados.",
+  "fields": [
+    {"name": "pedido_id",  "type": "string"},
+    {"name": "cliente_id", "type": "string"},
+    {"name": "sku",        "type": "string"},
+    {"name": "quantidade", "type": "int"},
+    {"name": "valor",      "type": "double"},
+    {"name": "ts_evento",  "type": {"type": "long", "logicalType": "timestamp-millis"}},
+    {"name": "etapa",      "type": ["null", "string"], "default": null},
+    {"name": "motivo",     "type": ["null", "string"], "default": null}
+  ]
+}

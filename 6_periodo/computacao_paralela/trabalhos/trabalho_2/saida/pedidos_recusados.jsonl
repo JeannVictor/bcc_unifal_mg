@@ -1,0 +1,15 @@
+{"pedido_id": "P00022", "etapa": "PAGAMENTO", "motivo": "CLIENTE_INEXISTENTE"}
+{"pedido_id": "P00024", "etapa": "PAGAMENTO", "motivo": "LIMITE_EXCEDIDO"}
+{"pedido_id": "P00028", "etapa": "PAGAMENTO", "motivo": "CLIENTE_BLOQUEADO"}
+{"pedido_id": "P00038", "etapa": "ESTOQUE", "motivo": "SEM_ESTOQUE"}
+{"pedido_id": "P00052", "etapa": "PAGAMENTO", "motivo": "CLIENTE_BLOQUEADO"}
+{"pedido_id": "P00060", "etapa": "ESTOQUE", "motivo": "SKU_INEXISTENTE"}
+{"pedido_id": "P00078", "etapa": "PAGAMENTO", "motivo": "CLIENTE_BLOQUEADO"}
+{"pedido_id": "P00080", "etapa": "ESTOQUE", "motivo": "SEM_ESTOQUE"}
+{"pedido_id": "P00082", "etapa": "PAGAMENTO", "motivo": "LIMITE_EXCEDIDO"}
+{"pedido_id": "P00084", "etapa": "PAGAMENTO", "motivo": "LIMITE_EXCEDIDO"}
+{"pedido_id": "P00085", "etapa": "ESTOQUE", "motivo": "SEM_ESTOQUE"}
+{"pedido_id": "P00087", "etapa": "ESTOQUE", "motivo": "SEM_ESTOQUE"}
+{"pedido_id": "P00089", "etapa": "ESTOQUE", "motivo": "SEM_ESTOQUE"}
+{"pedido_id": "P00094", "etapa": "ESTOQUE", "motivo": "SEM_ESTOQUE"}
+{"pedido_id": "P00098", "etapa": "PAGAMENTO", "motivo": "CLIENTE_INEXISTENTE"}

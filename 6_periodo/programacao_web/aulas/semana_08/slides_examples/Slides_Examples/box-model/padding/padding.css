@@ -1,0 +1,17 @@
+.container {
+  padding: 20px;
+  border: blue 5px solid;
+}
+  .box {
+    padding-top: 0px;
+    padding-right: 30px;
+    padding-bottom: 40px;
+    padding-left: 4em;
+    background-color: lightgray;
+    border: purple 5px solid;
+  }
+  
+   
+
+  
+  

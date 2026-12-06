@@ -1,0 +1,13 @@
+{
+  "type": "record",
+  "name": "LogEvento",
+  "namespace": "br.unifal.dce540",
+  "doc": "Log estruturado de uma decisao de servico. ts_evento vem do pedido, nao do relogio da maquina.",
+  "fields": [
+    {"name": "servico",    "type": "string"},
+    {"name": "nivel",      "type": "string"},
+    {"name": "evento",     "type": "string"},
+    {"name": "pedido_id",  "type": "string"},
+    {"name": "ts_evento",  "type": ["null", {"type": "long", "logicalType": "timestamp-millis"}], "default": null}
+  ]
+}

@@ -1,16 +1,16 @@
-# 6º Período
+# 6º Período — 2026/2 · em andamento
 
-Disciplinas cursadas em **2026/2**. Situação: **em andamento**.
+Sexto semestre. O foco técnico está em **desempenho e escala**: medir e modelar desempenho, distribuir processamento entre várias máquinas (MPI, Kafka, Spark) e resolver problemas de otimização difíceis com meta-heurísticas. Em paralelo, Programação Web leva ao desenvolvimento *full-stack*, e há duas disciplinas de formação geral (metodologia científica e economia).
 
-## Disciplinas
+> O semestre ainda está em curso: atividades, trabalhos e READMEs desta pasta continuarão sendo atualizados.
 
-| Disciplina | Arquivos | Tamanho |
-|---|---:|---:|
-| [Análise de Desempenho](analise_desempenho/) | 14 | 6.2 MB |
-| [Computação Paralela](computacao_paralela/) | 27 | 25.6 MB |
-| [Filosofia e Metodologia da Ciência](filosofia_metodologia/) | 34 | 50.4 MB |
-| [Heurísticas e Meta-heurísticas](heuristicas_metaheuristicas/) | 204 | 1.1 GB |
-| [Introdução à Economia](intro_economia/) | 13 | 17.5 MB |
-| [Programação Web](programacao_web/) | 95 | 68.3 MB |
+| Disciplina | Do que se trata |
+|---|---|
+| [Análise de Desempenho](analise_desempenho/) | Probabilidade, variáveis aleatórias, simulação de filas e cadeias de Markov. |
+| [Computação Paralela e Distribuída](computacao_paralela/) | Sistemas distribuídos, MPI, Apache Kafka e Apache Spark. |
+| [Filosofia e Metodologia da Ciência](filosofia_metodologia/) | Natureza do conhecimento científico, projeto de pesquisa, leitura e escrita científica. |
+| [Heurísticas e Meta-heurísticas](heuristicas_metaheuristicas/) | Busca local, GRASP, ILS, algoritmos genéticos, BRKGA, NSGA-II e o algoritmo CBOA. |
+| [Introdução à Economia](intro_economia/) | Micro e macroeconomia: mercado, moeda, política fiscal e desenvolvimento. |
+| [Programação Web](programacao_web/) | WordPress, HTML, CSS e uma aplicação *full-stack* com Spring Boot. |
 
-[Voltar ao início](../README.md)
+[← Voltar ao início](../README.md)

@@ -6,10 +6,10 @@ base = Path(__file__).resolve().parent
 output = Path(sys.argv[1]).resolve()
 inputs = [
     base / "main.pdf",
-    base / "../../trabalhos/trabalho_metodos_diretos/relatorio_calculo_numerico.pdf",
-    base / "../../trabalhos/trabalho_metodos_interativos/relatorio_calculo_numerico_2.pdf",
-    base / "../../trabalhos/trabalho_interpolacao_ajuste_curvas/relatorio_calculo_numerico_3.pdf",
-    base / "../../trabalhos/trabalho_derivacao_integracao_numerica/relatorio_cnum_4.pdf",
+    base / "../../trabalhos/trabalho_1_metodos_diretos/relatorio_calculo_numerico.pdf",
+    base / "../../trabalhos/trabalho_2_metodos_iterativos/relatorio_calculo_numerico_2.pdf",
+    base / "../../trabalhos/trabalho_3_interpolacao_ajuste_curvas/relatorio_calculo_numerico_3.pdf",
+    base / "../../trabalhos/trabalho_4_derivacao_integracao_numerica/relatorio_cnum_4.pdf",
 ]
 writer = PdfWriter()
 for path in inputs:

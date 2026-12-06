@@ -1,0 +1,5 @@
+pyspark==4.0.4
+confluent-kafka>=2.6.1
+ipykernel>=6.29
+pandas>=2.2
+matplotlib>=3.9

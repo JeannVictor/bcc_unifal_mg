@@ -1,21 +1,28 @@
 # Estatística Básica
 
-Materiais acadêmicos de **Estatística Básica**.
+> 4º período · 2025/2
 
-- **Período:** 4º período
-- **Semestre cursado:** 2025/2
-- **Situação do período:** concluído
-- **Arquivos catalogados:** 33
+Estatística aplicada à computação, com cálculos feitos no **R** (e R Commander). Começa descrevendo dados (tabelas, gráficos, medidas), passa pela probabilidade e pelas distribuições, e chega à inferência: estimar parâmetros a partir de amostras, testar hipóteses e ajustar modelos de regressão.
 
-## Organização
+## Organização das aulas
 
-| Categoria | Descrição | Arquivos |
-|---|---|---:|
-| [aulas/](aulas/) | Materiais organizados por aula ou sequência cronológica. | 29 |
-| [trabalhos/](trabalhos/) | Trabalhos, relatórios e entregas da disciplina. | 3 |
+A pasta [slides/](slides/) está dividida por assunto, na ordem do curso:
 
-## Arquivos na raiz da disciplina
+| Subpasta | Conteúdo |
+|---|---|
+| [introducao/](slides/introducao/) | Aula introdutória de estatística computacional. |
+| [estatistica_descritiva/](slides/estatistica_descritiva/) | Resoluções de exercícios e atividades de estatística descritiva. |
+| [probabilidade/](slides/probabilidade/) | Introdução à probabilidade e gabaritos das seções de exercícios. |
+| [introducao_amostragem/](slides/introducao_amostragem/) | Slides e exercícios resolvidos de amostragem. |
+| [inferencia_teste_hipoteses/](slides/inferencia_teste_hipoteses/) | Notas de aula de estimação e testes de hipóteses (uma e duas populações), gabaritos, atividades e rotinas em R para médias e proporções. |
+| [regressao_correlacao/](slides/regressao_correlacao/) | Exercícios resolvidos de correlação e regressão linear. |
+| [material_apoio/](slides/material_apoio/) | Notas sobre R e R Commander, código R usado na P1, gráfico da distribuição normal e norma de arredondamento. |
 
-- [livro_estatistica_basica_completo.pdf](livro_estatistica_basica_completo.pdf) - 4.2 MB.
+## Outras pastas
 
-[Voltar para 4º período](../README.md)
+| Pasta | Conteúdo |
+|---|---|
+| [trabalhos/](trabalhos/) | Trabalho de regressão: estimar o esforço de desenvolvimento de software (homens-hora) a partir de métricas de projeto — enunciado, base de dados e relatório entregue. |
+| [referencias/](referencias/) | Apostila completa da disciplina, do professor. |
+
+[← 4º período](../README.md)

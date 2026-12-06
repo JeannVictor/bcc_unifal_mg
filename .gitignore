@@ -70,6 +70,7 @@ outputs/
 *.synctex.gz
 *.xdv
 *.toc
+*.out
 *.lof
 *.lot
 *.bbl
