@@ -1,6 +1,6 @@
 # Atividades — Heurísticas e Meta-heurísticas
 
-Todas as atividades atacam o mesmo problema: o **caminho mais longo** entre qualquer par de vértices de um grafo (definição em `caminho_mais_longo.pdf`, presente em cada pasta). A cada aula uma técnica nova é implementada sobre o código-base do professor (`codigoBase/`), que já traz leitura de instâncias, gerador de grafos e o formato de saída.
+Todas as atividades atacam o mesmo problema: o **caminho mais longo** entre qualquer par de vértices de um grafo (definição em `caminho_mais_longo.pdf`, presente em cada pasta). A cada aula uma técnica nova é implementada sobre o código-base do professor (`codigo_base/`), que já traz leitura de instâncias, gerador de grafos e o formato de saída.
 
 | Atividade | Técnica implementada |
 |---|---|

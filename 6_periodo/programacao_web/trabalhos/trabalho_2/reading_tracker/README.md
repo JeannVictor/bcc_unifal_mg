@@ -20,7 +20,7 @@ Semester assignment for **Web Programming** (Programação Web), Bachelor's in C
 
 ### The problem
 
-A reader keeps the books they have read, and the books they want to read, in a Word document (`How_Books_Read_Currently_Tracked.pdf`, the requirements source). The document has the problems the application must solve:
+A reader keeps the books they have read, and the books they want to read, in a Word document (`how_books_read_currently_tracked.pdf`, the requirements source). The document has the problems the application must solve:
 
 - **Inconsistent structure.** Recent years record year, form, mode, content and theme; older years only title, author and grade.
 - **Mixed languages and values.** "Romance" next to "Novel", "Prosa" next to "Prose", grades written as "7", "7,0", "7.5" and "7,5".

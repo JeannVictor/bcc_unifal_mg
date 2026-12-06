@@ -20,15 +20,15 @@ anteriores:
 ## Estrutura
 
 - `caminhoMaisLongo.pdf`: definição do problema;
-- `codigoBase/main.py`: execução dos algoritmos;
-- `codigoBase/heuristics.py`: implementação das heurísticas e metaheurísticas;
-- `codigoBase/teste.py`: testes dos algoritmos;
-- `codigoBase/instancias`: instâncias fornecidas;
-- `codigoBase/geradorDeInstancias`: gerador de novas instâncias.
+- `codigo_base/main.py`: execução dos algoritmos;
+- `codigo_base/heuristics.py`: implementação das heurísticas e metaheurísticas;
+- `codigo_base/teste.py`: testes dos algoritmos;
+- `codigo_base/instancias`: instâncias fornecidas;
+- `codigo_base/gerador_de_instancias`: gerador de novas instâncias.
 
 ## Instalação
 
-Dentro da pasta `codigoBase`:
+Dentro da pasta `codigo_base`:
 
 ```bash
 python -m pip install -r requirements.txt

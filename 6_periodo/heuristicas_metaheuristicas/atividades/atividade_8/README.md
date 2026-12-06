@@ -37,15 +37,15 @@ anteriores, que utilizam somente o primeiro peso:
 ## Estrutura
 
 - `caminhoMaisLongo.pdf`: definição do problema;
-- `codigoBase/main.py`: execução dos algoritmos;
-- `codigoBase/heuristics.py`: implementação das heurísticas e metaheurísticas;
-- `codigoBase/teste.py`: testes, comparação e gráficos dos algoritmos;
-- `codigoBase/instancias`: instâncias bi-objetivo;
-- `codigoBase/geradorDeInstancias`: gerador de instâncias com dois pesos.
+- `codigo_base/main.py`: execução dos algoritmos;
+- `codigo_base/heuristics.py`: implementação das heurísticas e metaheurísticas;
+- `codigo_base/teste.py`: testes, comparação e gráficos dos algoritmos;
+- `codigo_base/instancias`: instâncias bi-objetivo;
+- `codigo_base/gerador_de_instancias`: gerador de instâncias com dois pesos.
 
 ## Instalação
 
-Dentro da pasta `codigoBase`:
+Dentro da pasta `codigo_base`:
 
 ```bash
 python -m pip install -r requirements.txt
@@ -56,9 +56,9 @@ python -m pip install -r requirements.txt
 O gerador agora escreve dois pesos por aresta (`u v peso1 peso2`):
 
 ```bash
-python geradorDeInstancias/generator.py regular 1000 5 > instancias/regular-1000-1
-python geradorDeInstancias/generator.py udg_u 1000 20 > instancias/udg-1000-1
-python geradorDeInstancias/generator.py complete 1000 > instancias/completo-1000-1
+python gerador_de_instancias/generator.py regular 1000 5 > instancias/regular-1000-1
+python gerador_de_instancias/generator.py udg_u 1000 20 > instancias/udg-1000-1
+python gerador_de_instancias/generator.py complete 1000 > instancias/completo-1000-1
 ```
 
 ## Execução
@@ -100,7 +100,7 @@ Também é possível comparar todos os métodos:
 python teste.py --metodo todos --instancia regular-1000-1 --tempo 5 --graficos
 ```
 
-Os gráficos são salvos na pasta `codigoBase/graficos`.
+Os gráficos são salvos na pasta `codigo_base/graficos`.
 
 ## Questões para reflexão
 

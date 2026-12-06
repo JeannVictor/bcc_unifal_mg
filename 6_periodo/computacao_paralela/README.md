@@ -38,5 +38,6 @@ As aulas de Kafka e Spark têm `docker-compose.yml` para subir o ambiente e um R
 | [resumos/](resumos/) | Resumo para a P1 e, em `resumo_p2/`, resumo em LaTeX das aulas 07–11 para a P2 (com simulado). |
 | [trabalhos/trabalho_1/](trabalhos/trabalho_1/) | **Mandelbrot com MPI** — notebook que paraleliza o cálculo do conjunto de Mandelbrot, partindo da divisão estática por blocos. |
 | [trabalhos/trabalho_2/](trabalhos/trabalho_2/) | **Pedidos com Kafka** — serviços de pedidos, estoque, pagamento e métricas comunicando-se via Kafka, com garantias de entrega, evolução de esquema e logs; inclui relatório. |
+| [trabalhos/trabalho_3/](trabalhos/trabalho_3/) | **Vendas com Kafka e Spark**: painel em streaming e relatórios em lote sobre o mesmo tópico, com tratamento de dados defeituosos, conferência entre os dois e medições de desempenho; inclui relatório. |
 
 [← 6º período](../README.md)

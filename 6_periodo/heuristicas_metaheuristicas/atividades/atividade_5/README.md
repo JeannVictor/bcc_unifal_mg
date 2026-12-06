@@ -6,7 +6,7 @@ perturbações seguidas de busca local até o limite de 30 segundos.
 
 ## Execução
 
-Dentro da pasta `codigoBase`:
+Dentro da pasta `codigo_base`:
 
 ```bash
 python main.py regular-1000-1 ils

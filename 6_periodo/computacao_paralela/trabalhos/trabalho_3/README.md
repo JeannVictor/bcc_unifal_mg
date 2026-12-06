@@ -1,64 +1,61 @@
-# Projeto final – Plataforma de vendas com Kafka e Spark (DCE540)
+# Trabalho 3 de Computação Paralela: Plataforma de vendas com Kafka e Spark
 
-Leia o enunciado do projeto. Este kit traz o ambiente e a fonte de dados.
+Autores: Jeann Victor Batista e Thallysson Luis Teixeira Carvalho
+Disciplina: DCE540 Computação Paralela, UNIFAL-MG (2026/2)
+Professor: Paulo Alexandre Bressan
 
-## Como executar o projeto do grupo
-1. Prepare o venv como abaixo (`pip install -r requirements.txt`; inclui pandas e matplotlib) e deixe o Docker rodando.
-2. Abra `projeto_vendas.ipynb` com o kernel do venv, a partir desta pasta, e execute todas as células (Run All).
-   Ou, pelo terminal: `jupyter nbconvert --to notebook --execute --inplace projeto_vendas.ipynb`.
+Uma loja virtual publica cada venda como um evento no tópico `vendas` do Kafka. O Spark (modo local) monta um
+**painel em tempo real** (Structured Streaming, janelas e watermark, checkpoint) e **relatórios históricos** em
+lote sobre Parquet. Depois confere se os dois batem e mede o desempenho. O fluxo tem defeitos de propósito:
+reenvios, campos nulos, JSON quebrado, eventos atrasados e um produto com 40% das vendas (skew).
+O enunciado completo está em [`enunciado.md`](./enunciado.md).
 
-O notebook faz tudo sozinho: recria o Kafka (`docker compose down -v` + `up -d`), cria o tópico `vendas`
-(4 partições), roda o painel em streaming com o produtor publicando em paralelo (com falha simulada e retomada
-pelo checkpoint), ingere e limpa em lote, gera os relatórios, confere painel × lote e mede o desempenho.
-Leva ~3–4 min. A 1ª execução baixa o conector `spark-sql-kafka` (precisa de internet).
-Containers parados de outros projetos com os nomes `kafka-spark`/`kafka-ui-spark` são removidos automaticamente.
-
-Código em `src/`; saídas em `saida/` (apagada a cada execução): `limpo/` (Parquet por dia), `rejeitados/`
-(quarentena com motivo), `painel/`, `checkpoints/`, `bench/` e `metricas.json`.
-Para gerar o zip de entrega: `python empacotar.py --grupo N --relatorio relatorio.pdf`.
-
-## Preparação (uma vez)
-1. Use uma pasta curta, sem acentos e fora do OneDrive (ex.: `C:\vendas`).
-2. Ambiente Python e Java: o mesmo das aulas de Spark (Java 17 ou 21).
-   ```
-   python -m venv .venv
-   .venv\Scripts\activate        # Linux/macOS: source .venv/bin/activate
-   pip install -r requirements.txt
-   ```
-3. Kafka: `docker compose up -d` (Spark acessa `localhost:9094`; interface em http://localhost:8080).
-
-## Publicar os eventos
-```
-python produtor_vendas.py                 # 300 mil eventos (+ reenvios), o mais rápido possível
-python produtor_vendas.py --n 20000       # versão pequena, boa para testar
-python produtor_vendas.py --pausa 0.001   # mais devagar, para testar o streaming
-```
-- Os horários dos eventos (`ts_evento`) são simulados: cobrem alguns dias a partir de 01/11/2026.
-- O mesmo `--seed` gera os mesmos eventos. Rodar duas vezes publica tudo duas vezes:
-  para recomeçar, apague o tópico (`docker compose down -v` e suba de novo).
-- Se o Kafka estiver em outro endereço: `--bootstrap host:porta` ou variável `KAFKA_BOOTSTRAP`.
-
-## Gerar um arquivo CSV (para testar sem Kafka)
-O kit não traz o arquivo pronto: cada grupo gera o seu, do tamanho que quiser.
-```
-python produtor_vendas.py --csv dados/vendas.csv --n 20000      # pequeno, para testes rápidos
-python produtor_vendas.py --csv dados/vendas.csv                # 300 mil eventos (~26 MB)
-python produtor_vendas.py --csv dados/vendas.csv --n 3000000    # grande, para o desempenho (~260 MB)
-```
-- `--n` é o número de eventos; o CSV tem um pouco mais de linhas por causa dos reenvios e um pouco menos
-  por causa das mensagens com JSON quebrado, que não cabem em CSV.
-- Campo vazio no CSV equivale a `null`. O mesmo `--seed` gera sempre os mesmos eventos (padrão 42).
-- Não é preciso Kafka nem Docker para gerar o CSV. Use-o para desenvolver; a entrega deve ler do tópico `vendas`.
-- Não entregue o CSV no `.zip`.
-
-## Campos de cada evento
-`id_evento`, `id_pedido`, `sku`, `quantidade`, `preco_unitario`, `cliente_id`, `canal`, `forma_pagamento`,
-`status`, `desconto` (fração, ex.: 0.10 = 10%), `frete`, `uf`, `ts_evento`.
-O significado de cada valor e o que fazer com ele é decisão do grupo.
+Resultado: das 306.073 mensagens lidas, 6.159 foram para a quarentena com o motivo, 5.971 repetições foram
+descartadas por `id_evento` e sobraram 293.943 eventos limpos. Painel e lote fecharam com diferença zero em
+cada categoria (as 712 combinações de janela de 1 hora e categoria coincidiram).
 
 ## Arquivos
-| Arquivo | Para quê |
-| --- | --- |
-| `produtor_vendas.py` | publica os eventos no tópico `vendas` ou grava um CSV (`--csv`) |
-| `dados/catalogo_produtos.csv` | SKU, nome, categoria, preço |
-| `RELATORIO_MODELO.md` | roteiro do relatório |
+
+| Arquivo | Descrição |
+|:---|:---|
+| [`relatorio/relatorio.pdf`](./relatorio/relatorio.pdf) | Relatório entregue (6 páginas) |
+| [`relatorio/relatorio.tex`](./relatorio/relatorio.tex) | Fonte do relatório; figuras em `relatorio/figuras/` |
+| [`projeto_vendas.ipynb`](./projeto_vendas.ipynb) | Notebook que executa tudo, já com as saídas da última execução |
+| [`src/`](./src/) | Código usado pelo notebook (tabela abaixo) |
+| [`produtor_vendas.py`](./produtor_vendas.py) | Fornecido pelo professor: publica os eventos no tópico ou grava um CSV (`--csv`) |
+| `dados/catalogo_produtos.csv` | Fornecido: SKU, nome, categoria e preço dos 16 produtos |
+| `docker-compose.yml` | Kafka e Kafka UI (porta 9094 para o Spark, 8080 para a interface) |
+| `requirements.txt` | pyspark 4.0.4, confluent-kafka, pandas, matplotlib |
+
+| Módulo | O que faz |
+|:---|:---|
+| `ambiente.py` | Verifica Java/pyspark/Docker, recria o Kafka, cria o tópico (4 partições) e dispara o produtor |
+| `sessao.py`, `config.py` | SparkSession local e caminhos/constantes |
+| `esquema.py`, `limpeza.py` | Schema dos eventos, domínios válidos e regras de validação |
+| `painel.py` | Painel em streaming lendo o tópico `vendas` |
+| `ingestao.py` | Lote: tópico → Parquet limpo (por dia) + quarentena com o motivo |
+| `relatorios.py`, `graficos.py` | Relatórios históricos (faturamento conta só status `pago`) e gráficos |
+| `conferencia.py` | Compara painel × relatórios |
+| `desempenho.py` | Medições: aquecimento + mediana de 5 execuções, com `explain()` |
+
+## Como executar
+
+Precisa de Java 17 ou 21, Python 3.12 e Docker rodando.
+
+```
+python -m venv .venv
+source .venv/bin/activate
+pip install -r requirements.txt
+jupyter nbconvert --to notebook --execute --inplace projeto_vendas.ipynb
+```
+
+Ou abra o notebook com o kernel do venv e rode todas as células. Leva de 3 a 4 minutos. A 1ª execução baixa o
+conector `spark-sql-kafka`, então precisa de internet.
+
+O notebook recria o Kafka do zero (`docker compose down -v` + `up -d`) e roda o produtor (300 mil eventos)
+em paralelo com o painel, incluindo uma falha simulada com retomada pelo checkpoint. Depois ingere e limpa
+em lote, gera os relatórios, confere painel × lote e mede o desempenho. As saídas vão para `saida/`, que é
+apagada a cada execução.
+
+Para testar sem Kafka, o produtor também gera um CSV com os mesmos eventos:
+`python produtor_vendas.py --csv dados/vendas.csv --n 20000`.
